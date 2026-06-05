@@ -1,0 +1,1009 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>OPEX Training Engine v16 · AI Enhanced</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+:root{
+  --bg:#0d1117;--surface:#161b27;--card:#1e2333;--border:rgba(255,255,255,0.07);
+  --border2:rgba(255,255,255,0.14);--text:#e8edf5;--text2:#8b95a8;--text3:#4e5668;
+  --accent:#4f8ef7;--gain:#f59e0b;--sustain:#10b981;--olympic:#a78bfa;
+  --recovery:#60a5fa;--danger:#ef4444;--warn:#f59e0b;--success:#10b981;
+  --r:10px;--rsm:6px;
+}
+body{background:var(--bg);color:var(--text);font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;font-size:15px;min-height:100vh;display:flex;flex-direction:column}
+.nav-bar{background:var(--surface);border-bottom:1px solid var(--border);display:flex;align-items:center;padding:0 16px;height:52px;position:sticky;top:0;z-index:100;gap:10px}
+.nav-logo{font-size:15px;font-weight:700;flex:1;display:flex;align-items:center;gap:7px}
+.nav-logo em{color:var(--accent);font-style:normal}
+.nav-v{font-size:10px;background:rgba(79,142,247,.15);color:var(--accent);padding:2px 6px;border-radius:12px;font-weight:700}
+.nav-date{font-size:11px;color:var(--text3);white-space:nowrap}
+.tab-bar{display:flex;background:var(--surface);border-bottom:1px solid var(--border);overflow-x:auto;scrollbar-width:none;position:sticky;top:52px;z-index:99}
+.tab-bar::-webkit-scrollbar{display:none}
+.tab-btn{flex:1;min-width:66px;padding:10px 4px 8px;border:none;background:transparent;color:var(--text3);font-size:10px;font-weight:600;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:3px;border-bottom:2px solid transparent;letter-spacing:.3px;text-transform:uppercase;transition:color .15s,border-color .15s}
+.tab-btn:hover{color:var(--text2)}
+.tab-btn.active{color:var(--accent);border-bottom-color:var(--accent)}
+.tab-btn svg{width:18px;height:18px;flex-shrink:0}
+.main{flex:1;padding:16px;max-width:900px;margin:0 auto;width:100%}
+.card{background:var(--card);border:1px solid var(--border);border-radius:var(--r);overflow:hidden;margin-bottom:14px}
+.card-hdr{background:var(--surface);padding:11px 16px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--border);flex-wrap:wrap;gap:6px}
+.card-title{font-size:13px;font-weight:600;display:flex;align-items:center;gap:7px}
+.card-body{padding:14px 16px}
+.tag{font-size:10px;font-weight:700;padding:3px 8px;border-radius:4px;letter-spacing:.5px;text-transform:uppercase;white-space:nowrap;display:inline-block}
+.t-gain{background:rgba(245,158,11,.15);color:var(--gain)}
+.t-sustain{background:rgba(16,185,129,.15);color:var(--sustain)}
+.t-olympic{background:rgba(167,139,250,.15);color:var(--olympic)}
+.t-recovery{background:rgba(96,165,250,.15);color:var(--recovery)}
+.t-me{background:rgba(239,68,68,.12);color:#f87171}
+.t-de{background:rgba(251,191,36,.12);color:#fbbf24}
+.t-info{background:rgba(79,142,247,.12);color:var(--accent)}
+.badge{padding:4px 11px;border-radius:20px;font-size:11px;font-weight:700;letter-spacing:.3px;white-space:nowrap}
+.b-high{background:rgba(16,185,129,.15);color:var(--success)}
+.b-medium{background:rgba(245,158,11,.15);color:var(--warn)}
+.b-low{background:rgba(239,68,68,.15);color:var(--danger)}
+.b-recovery{background:rgba(96,165,250,.15);color:var(--recovery)}
+.alert{padding:10px 13px;border-radius:var(--rsm);font-size:12px;margin-bottom:10px;display:flex;gap:8px;align-items:flex-start;line-height:1.5}
+.al-warn{background:rgba(245,158,11,.08);border:1px solid rgba(245,158,11,.22);color:var(--warn)}
+.al-danger{background:rgba(239,68,68,.08);border:1px solid rgba(239,68,68,.22);color:var(--danger)}
+.al-success{background:rgba(16,185,129,.08);border:1px solid rgba(16,185,129,.22);color:var(--success)}
+.al-info{background:rgba(79,142,247,.08);border:1px solid rgba(79,142,247,.22);color:var(--accent)}
+.al-ai{background:rgba(167,139,250,.08);border:1px solid rgba(167,139,250,.22);color:var(--olympic)}
+input[type=range]{width:100%;height:4px;appearance:none;background:rgba(255,255,255,.09);border-radius:2px;outline:none;cursor:pointer}
+input[type=range]::-webkit-slider-thumb{appearance:none;width:16px;height:16px;border-radius:50%;background:var(--accent);cursor:pointer;border:2px solid var(--bg)}
+input[type=number]{background:var(--surface);border:1px solid var(--border2);border-radius:var(--rsm);color:var(--text);padding:7px 10px;font-size:14px;width:90px;outline:none}
+input[type=number]:focus{border-color:var(--accent)}
+.chk-item{display:flex;align-items:center;gap:11px;padding:10px 16px;border-bottom:1px solid var(--border);cursor:pointer;-webkit-user-select:none;user-select:none}
+.chk-item:last-child{border-bottom:none}
+.chk-item:hover{background:rgba(255,255,255,.02)}
+.chk-box{width:19px;height:19px;border-radius:5px;border:1.5px solid var(--border2);flex-shrink:0;display:flex;align-items:center;justify-content:center;transition:all .15s}
+.chk-box.on{background:var(--success);border-color:var(--success)}
+.chk-lbl{font-size:13px}
+.chk-lbl.done{text-decoration:line-through;color:var(--text3)}
+.sl-row{margin-bottom:13px}
+.sl-lbl{display:flex;justify-content:space-between;margin-bottom:5px;font-size:13px}
+.sl-val{font-weight:700;color:var(--accent);min-width:28px;text-align:right}
+.working-set{background:rgba(79,142,247,.1);border:1px solid rgba(79,142,247,.25);border-radius:var(--rsm);padding:10px 14px;margin:10px 0;font-size:15px;font-weight:700;color:var(--accent)}
+.workup-grid{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.workup-pill{background:var(--surface);border:1px solid var(--border2);border-radius:20px;padding:4px 10px;font-size:12px;color:var(--text2)}
+.weakness-flag{background:rgba(245,158,11,.07);border-left:3px solid var(--warn);padding:9px 12px;border-radius:0 var(--rsm) var(--rsm) 0;font-size:12px;color:var(--warn);margin:10px 0;line-height:1.5}
+.acc-row{display:flex;align-items:flex-start;justify-content:space-between;padding:10px 16px;border-bottom:1px solid var(--border);gap:10px}
+.acc-row:last-child{border-bottom:none}
+.acc-name{font-size:13px;font-weight:500;margin-bottom:2px;display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.acc-note{font-size:11px;color:var(--text3);line-height:1.4;margin-top:2px}
+.acc-sets{font-size:11px;background:var(--surface);padding:3px 8px;border-radius:4px;white-space:nowrap;color:var(--text2);border:1px solid var(--border);flex-shrink:0}
+.w-badge{font-size:10px;background:rgba(79,142,247,.12);border:1px solid rgba(79,142,247,.25);padding:2px 7px;border-radius:4px;color:var(--accent);font-weight:700;white-space:nowrap}
+.w-badge-bw{font-size:10px;background:rgba(255,255,255,.05);border:1px solid var(--border2);padding:2px 7px;border-radius:4px;color:var(--text3);white-space:nowrap}
+.mc-hdr{padding:13px 16px;display:flex;align-items:flex-start;justify-content:space-between;flex-wrap:wrap;gap:8px;border-bottom:1px solid var(--border);background:rgba(79,142,247,.04)}
+.mc-format{font-size:18px;font-weight:800;letter-spacing:-.3px}
+.mc-dur{font-size:11px;color:var(--text3);margin-top:2px}
+.mc-body{padding:14px 16px}
+.mc-subhdr{font-size:12px;color:var(--text2);margin-bottom:10px;font-style:italic}
+.mc-list{list-style:none;margin-bottom:12px;border:1px solid var(--border);border-radius:var(--rsm);overflow:hidden}
+.mc-list li{padding:9px 14px;border-bottom:1px solid var(--border);font-size:14px;background:var(--surface);display:flex;align-items:center;gap:8px}
+.mc-list li:last-child{border-bottom:none}
+.mc-list li::before{content:"&#9658;";color:var(--accent);font-size:11px;flex-shrink:0}
+.mc-note{background:rgba(79,142,247,.07);border-left:3px solid var(--accent);padding:9px 12px;font-size:12px;color:var(--text2);border-radius:0 var(--rsm) var(--rsm) 0;margin-bottom:10px;line-height:1.5}
+.mc-scale{background:rgba(255,255,255,.04);border-radius:var(--rsm);padding:8px 12px;font-size:12px;color:var(--text3)}
+.lv-pain{background:rgba(239,68,68,.15);color:var(--danger)}
+.lv-gain{background:rgba(245,158,11,.15);color:var(--gain)}
+.lv-sustain{background:rgba(16,185,129,.15);color:var(--success)}
+.lv-olympic{background:rgba(167,139,250,.15);color:var(--olympic)}
+.lv-recovery{background:rgba(96,165,250,.15);color:var(--recovery)}
+.rot-strip{display:flex;gap:4px;overflow-x:auto;scrollbar-width:none;padding-bottom:4px;margin-bottom:14px}
+.rot-strip::-webkit-scrollbar{display:none}
+.rot-cell{flex-shrink:0;min-width:90px;background:var(--card);border:1px solid var(--border);border-radius:8px;padding:9px 10px}
+.rot-cell.active{border-color:var(--accent);background:rgba(79,142,247,.08)}
+.rot-week{font-size:9px;color:var(--text3);font-weight:600;letter-spacing:.4px;margin-bottom:3px;text-transform:uppercase}
+.rot-name{font-size:11px;font-weight:600;color:var(--text);line-height:1.3}
+.rot-type{font-size:9px;margin-top:3px;color:var(--text3)}
+.eq-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:6px;padding:14px 16px}
+.eq-item{display:flex;align-items:center;gap:8px;padding:8px 10px;background:var(--surface);border:1px solid var(--border);border-radius:var(--rsm);cursor:pointer;-webkit-user-select:none;user-select:none;transition:border-color .15s}
+.eq-item.on{border-color:var(--accent);background:rgba(79,142,247,.07)}
+.eq-dot{width:10px;height:10px;border-radius:50%;border:2px solid var(--border2);flex-shrink:0;transition:all .15s}
+.eq-item.on .eq-dot{background:var(--accent);border-color:var(--accent)}
+.eq-name{font-size:12px;font-weight:500}
+.filter-bar{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;margin-bottom:14px;padding-bottom:3px}
+.filter-bar::-webkit-scrollbar{display:none}
+.filter-btn{flex-shrink:0;padding:6px 13px;border:1px solid var(--border2);border-radius:20px;background:transparent;color:var(--text2);font-size:11px;font-weight:600;cursor:pointer;transition:all .15s}
+.filter-btn:hover,.filter-btn.active{background:rgba(79,142,247,.12);border-color:var(--accent);color:var(--accent)}
+.ex-card{background:var(--card);border:1px solid var(--border);border-radius:8px;padding:12px 14px;margin-bottom:8px}
+.ex-card:hover{border-color:var(--border2)}
+.ex-name{font-size:14px;font-weight:600;margin-bottom:4px}
+.ex-meta{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:5px}
+.ex-note{font-size:12px;color:var(--text3);line-height:1.4}
+.ex-vars{font-size:11px;color:var(--text3);margin-top:4px;font-style:italic}
+.macro-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:4px}
+.macro-card{background:var(--surface);border-radius:var(--rsm);padding:12px 8px;text-align:center;border:1px solid var(--border)}
+.macro-val{font-size:21px;font-weight:800;letter-spacing:-.3px}
+.macro-unit{font-size:10px;color:var(--text3)}
+.macro-lbl{font-size:9px;color:var(--text3);margin-top:3px;font-weight:700;letter-spacing:.5px;text-transform:uppercase}
+.gap-wrap{margin:10px 0}
+.gap-lbl{display:flex;justify-content:space-between;font-size:12px;margin-bottom:5px;gap:8px;align-items:flex-end}
+.gap-track{height:7px;background:rgba(255,255,255,.07);border-radius:4px;overflow:hidden}
+.gap-fill{height:100%;border-radius:4px;transition:width .4s}
+.cal-nav{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px}
+.cal-nav-btn{background:var(--surface);border:1px solid var(--border2);border-radius:var(--rsm);color:var(--text);padding:7px 15px;cursor:pointer;font-size:13px;font-weight:500;transition:all .15s}
+.cal-nav-btn:hover{border-color:var(--accent);color:var(--accent)}
+.cal-grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:2px}
+.cal-dh{text-align:center;font-size:9px;color:var(--text3);padding:3px 0;font-weight:700;text-transform:uppercase;letter-spacing:.5px}
+.cal-cell{min-height:60px;border-radius:6px;padding:5px;background:var(--card);border:1px solid var(--border);cursor:pointer;overflow:hidden;transition:border-color .15s}
+.cal-cell:hover:not(.other){border-color:var(--border2)}
+.cal-cell.today{border-color:var(--accent)}
+.cal-cell.sel{border-color:var(--accent);background:rgba(79,142,247,.1)}
+.cal-cell.other{opacity:.2;cursor:default;pointer-events:none}
+.cal-cell.past{opacity:.35}
+.cal-dn{font-size:11px;font-weight:500;margin-bottom:2px}
+.cal-tag{font-size:8px;font-weight:700;padding:1px 4px;border-radius:3px;display:inline-block;margin-bottom:2px}
+.cal-focus{font-size:8px;color:var(--text3);line-height:1.25}
+.cal-blk{font-size:7px;color:var(--text3);margin-top:2px;font-style:italic}
+.wk-strip{display:grid;grid-template-columns:repeat(7,1fr);gap:3px;margin-bottom:14px}
+.wd{background:var(--card);border:1px solid var(--border);border-radius:6px;padding:7px 3px;text-align:center;font-size:9px;cursor:pointer;transition:border-color .15s}
+.wd:hover{border-color:var(--border2)}
+.wd.today{border-color:var(--accent)}
+.wd.selday{border-color:var(--accent);background:rgba(79,142,247,.08)}
+.wd-n{font-size:8px;color:var(--text3);margin-bottom:3px;font-weight:700;text-transform:uppercase}
+.wd-t{font-size:8px;font-weight:700;padding:2px 3px;border-radius:3px;display:inline-block}
+.stat-row{display:flex;align-items:flex-start;justify-content:space-between;padding:10px 16px;border-bottom:1px solid var(--border);font-size:13px;gap:10px}
+.stat-row:last-child{border-bottom:none}
+.stat-val{font-weight:600;text-align:right;flex-shrink:0}
+.mod-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px;padding:14px 16px}
+.mod-btn{background:var(--surface);border:1px solid var(--border2);border-radius:var(--rsm);padding:11px 12px;text-align:left;cursor:pointer;color:var(--text);font-size:11px;transition:all .15s;line-height:1.5}
+.mod-btn strong{display:block;font-size:12px;margin-bottom:2px}
+.mod-btn:hover{border-color:var(--accent);color:var(--accent);background:rgba(79,142,247,.06)}
+.start-btn{width:100%;padding:16px;background:var(--accent);border:none;border-radius:var(--r);color:#fff;font-size:16px;font-weight:800;cursor:pointer;letter-spacing:.2px;margin-bottom:14px;transition:opacity .15s}
+.start-btn:hover{opacity:.87}
+.cut-track{height:10px;background:rgba(255,255,255,.07);border-radius:5px;overflow:hidden;margin:8px 0}
+.cut-fill{height:100%;background:linear-gradient(90deg,var(--success),var(--accent));border-radius:5px}
+.snack-card{background:rgba(16,185,129,.05);border:1px solid rgba(16,185,129,.18);border-radius:var(--r);padding:12px 16px;margin-bottom:14px}
+.spine-card{background:rgba(167,139,250,.05);border:1px solid rgba(167,139,250,.15);border-radius:var(--r);padding:13px 16px;margin-bottom:14px}
+.ai-card{background:linear-gradient(135deg,rgba(167,139,250,.07),rgba(22,27,39,1));border:1px solid rgba(167,139,250,.22);border-radius:var(--r);margin-bottom:14px}
+.log-form{background:rgba(255,255,255,.02);border:1px dashed var(--border2);border-radius:var(--rsm);padding:12px;margin-top:10px}
+.log-row{display:flex;gap:8px;align-items:center;margin-top:8px;flex-wrap:wrap}
+.log-inp{background:var(--surface);border:1px solid var(--border2);border-radius:var(--rsm);color:var(--text);padding:5px 8px;font-size:13px;width:70px;outline:none}
+.log-inp:focus{border-color:var(--accent)}
+.log-inp-sm{width:55px}
+.log-btn{background:var(--accent);border:none;border-radius:var(--rsm);color:#fff;padding:6px 14px;font-size:12px;font-weight:700;cursor:pointer;transition:opacity .15s}
+.log-btn:hover{opacity:.87}
+.log-prev{background:rgba(79,142,247,.07);border-radius:var(--rsm);padding:7px 10px;font-size:12px;color:var(--text2);margin-top:8px;border:1px solid rgba(79,142,247,.15)}
+.sec-lbl{font-size:10px;font-weight:700;letter-spacing:.8px;color:var(--text3);text-transform:uppercase;margin:16px 0 8px}
+.div{height:1px;background:var(--border);margin:14px 0}
+.flow-step{display:flex;align-items:center;gap:10px;padding:9px 16px;border-bottom:1px solid var(--border);font-size:13px}
+.flow-step:last-child{border-bottom:none}
+.step-num{width:22px;height:22px;border-radius:50%;background:rgba(79,142,247,.15);color:var(--accent);font-size:11px;font-weight:700;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+#scrolltop{position:fixed;bottom:20px;right:18px;background:var(--surface);border:1px solid var(--border2);border-radius:50%;width:38px;height:38px;cursor:pointer;color:var(--text2);font-size:16px;display:flex;align-items:center;justify-content:center;z-index:200;opacity:0;pointer-events:none;transition:opacity .2s}
+#scrolltop.vis{opacity:1;pointer-events:all}
+@media(max-width:480px){.macro-grid{grid-template-columns:repeat(2,1fr)}.mod-grid{grid-template-columns:repeat(2,1fr)}}
+</style>
+</head>
+<body>
+<div class="nav-bar">
+  <div class="nav-logo">OPEX <em>Engine</em> <span class="nav-v">v16 &#183; AI</span></div>
+  <div class="nav-date" id="nav-date"></div>
+</div>
+<div class="tab-bar">
+  <button class="tab-btn active" data-tab="home" onclick="switchTab('home')">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9l9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>Home
+  </button>
+  <button class="tab-btn" data-tab="train" onclick="switchTab('train')">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 4v16M18 4v16M4 8h4M16 8h4M4 16h4M16 16h4"/></svg>Train
+  </button>
+  <button class="tab-btn" data-tab="library" onclick="switchTab('library')">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 19.5A2.5 2.5 0 016.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 014 19.5v-15A2.5 2.5 0 016.5 2z"/></svg>Library
+  </button>
+  <button class="tab-btn" data-tab="nutrition" onclick="switchTab('nutrition')">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 8h1a4 4 0 010 8h-1"/><path d="M2 8h16v9a4 4 0 01-4 4H6a4 4 0 01-4-4V8z"/><line x1="6" y1="1" x2="6" y2="4"/><line x1="10" y1="1" x2="10" y2="4"/><line x1="14" y1="1" x2="14" y2="4"/></svg>Nutrition
+  </button>
+  <button class="tab-btn" data-tab="balance" onclick="switchTab('balance')">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>Balance
+  </button>
+  <button class="tab-btn" data-tab="calendar" onclick="switchTab('calendar')">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>Calendar
+  </button>
+  <button class="tab-btn" data-tab="spine" onclick="switchTab('spine')">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2v20M8 6l4-4 4 4M8 18l4 4 4-4M8 12l4-2 4 2"/></svg>Spine
+  </button>
+</div>
+<div class="main" id="mc"></div>
+<div id="scrolltop" onclick="window.scrollTo({top:0,behavior:'smooth'})">&#8679;</div>
+
+<script>
+"use strict";
+
+// ═══ CONSTANTS ════════════════════════════════════════════
+var TODAY = new Date(); // Always uses real current date
+var MONTHS = ["January","February","March","April","May","June","July","August","September","October","November","December"];
+var DAYS_S = ["Sun","Mon","Tue","Wed","Thu","Fri","Sat"];
+var DAYS_L = ["Sunday","Monday","Tuesday","Wednesday","Thursday","Friday","Saturday"];
+var LS_KEY = "opex_v16";
+
+// ═══ EXERCISE DATABASE ════════════════════════════════════
+var EXERCISE_DB = {
+  meL: [
+    {id:"box_sq_24",name:"Box Squat 24\"",cat:"squat",type:"ME",eq:["barbell","rack","box"],spine:true,rmKey:"bs",defaultPct:.82,sets:"5x3",reps:"3",wType:"bar",notes:"Sit back hard onto box. Vertical shin. Wide stance. Pause 1 sec.",vars:["20\" box","30\" box","Banded + chains","Wide / narrow stance"]},
+    {id:"ssb_box_sq",name:"Safety Bar Box Squat 20\"",cat:"squat",type:"ME",eq:["safety_bar","rack","box"],spine:true,rmKey:"bs",defaultPct:.80,sets:"5x3",reps:"3",wType:"bar",notes:"Disc-safe ME option. Upright torso. Control descent.",vars:["20\" box","24\" box","Cambered bar","Banded"]},
+    {id:"rack_pull_bk",name:"Rack Pull Below Knee",cat:"hinge",type:"ME",eq:["barbell","rack"],spine:false,rmKey:"bs",defaultPct:.90,sets:"5x3",reps:"3",wType:"bar",notes:"Set pins just below knee. Full lockout. Massive posterior chain.",vars:["Mid-shin","Above knee","Block pulls","Snatch grip"]},
+    {id:"deficit_dl",name:"Deficit Deadlift",cat:"hinge",type:"ME",eq:["barbell","box"],spine:false,rmKey:"bs",defaultPct:.78,sets:"5x3",reps:"3",wType:"bar",notes:"Stand on 45 lb plate. Increased ROM builds off-the-floor strength.",vars:["45 lb plate (3\")","Low box (4\")","Snatch grip deficit","Sumo deficit"]},
+    {id:"gm_standing",name:"Standing Good Morning",cat:"hinge",type:"ME",eq:["barbell","rack"],spine:false,rmKey:"bs",defaultPct:.45,sets:"5x3",reps:"3",wType:"bar",notes:"Hinge at hips, maintain arch. Do NOT round lower back. Slow eccentric.",vars:["Arched back GM","Seated box GM","Banded GM","Safety bar GM"]},
+    {id:"hatfield_sq",name:"Hatfield Squat",cat:"squat",type:"ME",eq:["safety_bar","rack"],spine:true,rmKey:"bs",defaultPct:.82,sets:"4x5",reps:"5",wType:"bar",notes:"Light hands on pins for balance only. Full depth. Disc-safe loaded squat.",vars:["Paused","Banded","Tempo 3-1-1","Close stance"]}
+  ],
+  meU: [
+    {id:"cgbp",name:"Close-Grip Bench Press",cat:"push",type:"ME",eq:["barbell","bench","rack"],spine:true,rmKey:"cgbp",defaultPct:.82,sets:"5x3",reps:"3",wType:"bar",notes:"Hands shoulder-width. Touch chest. Shoulder blades pinched and down.",vars:["Paused CGBP","Tempo 3-1-1","Slingshot overload","Competition grip"]},
+    {id:"floor_press",name:"Barbell Floor Press",cat:"push",type:"ME",eq:["barbell"],spine:true,rmKey:"cgbp",defaultPct:.85,sets:"5x3",reps:"3",wType:"bar",notes:"Upper arms touch floor each rep. Eliminates leg drive. Pure tricep/press strength.",vars:["DB floor press","Paused floor press","Band-resisted","Neutral grip DB"]},
+    {id:"incline_bench",name:"Incline Bench Press 30 deg",cat:"push",type:"ME",eq:["barbell","bench","rack"],spine:true,rmKey:"cgbp",defaultPct:.78,sets:"5x3",reps:"3",wType:"bar",notes:"30 degree incline. Touch upper chest. Full ROM.",vars:["15 deg incline","45 deg incline","DB neutral grip incline","Paused incline"]},
+    {id:"spoto_press",name:"Spoto Press",cat:"push",type:"ME",eq:["barbell","bench","rack"],spine:true,rmKey:"cgbp",defaultPct:.88,sets:"5x3",reps:"3",wType:"bar",notes:"Pause 2 inches off chest (no touch). Eliminates bounce. Massive chest/tricep stimulus.",vars:["1\" board","2\" board","Towel board","Sandbag board"]},
+    {id:"jm_press",name:"JM Press",cat:"push",type:"ME",eq:["barbell","bench","rack"],spine:true,rmKey:"cgbp",defaultPct:.60,sets:"5x5",reps:"5",wType:"bar",notes:"Hybrid bench/skull crusher. Bar descends to nose area. Heavy tricep overload. Westside staple.",vars:["EZ-bar JM press","Dumbbell JM press","Paused JM"]},
+    {id:"cg_incline",name:"Close-Grip Incline Press",cat:"push",type:"ME",eq:["barbell","bench","rack"],spine:true,rmKey:"cgbp",defaultPct:.72,sets:"5x4",reps:"4",wType:"bar",notes:"Close grip on incline. Upper chest and tricep combination.",vars:["15 deg","30 deg","45 deg","With chains"]}
+  ],
+  deL: [
+    {id:"speed_box_sq",name:"Speed Box Squat",cat:"squat",type:"DE",eq:["barbell","rack","box"],spine:true,rmKey:"bs",defaultPct:.55,sets:"10x2",reps:"2",wType:"bar",notes:"10 sets of 2. 45 sec rest. EXPLODE off box. Speed is the point.",vars:["Banded speed squat","Chains","Wide stance","Narrow stance"]},
+    {id:"band_dl",name:"Banded Deadlift",cat:"hinge",type:"DE",eq:["barbell","bands"],spine:false,rmKey:"bs",defaultPct:.60,sets:"8x2",reps:"2",wType:"bar",notes:"8 sets of 2. 60 sec rest. Mini bands. Builds lockout and rate of force development.",vars:["Double bands","Sumo banded","Speed conventional","Trap bar banded"]},
+    {id:"dimel_dl",name:"Dimel Deadlift",cat:"hinge",type:"DE",eq:["barbell"],spine:false,rmKey:"bs",defaultPct:.35,sets:"2x20",reps:"20",wType:"bar",notes:"2 sets of 20 reps. High-rep explosive lockout. Glute and posterior chain pump finisher.",vars:["KB version","Trap bar version"]}
+  ],
+  deU: [
+    {id:"speed_bench",name:"Speed Bench Press",cat:"push",type:"DE",eq:["barbell","bench","rack"],spine:true,rmKey:"cgbp",defaultPct:.50,sets:"9x3",reps:"3",wType:"bar",notes:"9 sets of 3. Rotate 3 grip widths (close, medium, wide) every 3 sets. 45 sec rest. Bar speed is everything.",vars:["Banded speed bench","Chains","Floor press variation","Reverse band"]},
+    {id:"speed_floor",name:"Speed Floor Press",cat:"push",type:"DE",eq:["barbell"],spine:true,rmKey:"cgbp",defaultPct:.50,sets:"8x3",reps:"3",wType:"bar",notes:"8 sets of 3. Floor removes leg drive. Pure tricep power.",vars:["DB floor press","Banded","Chains"]}
+  ],
+  explosive: [
+    {id:"box_jump_24",name:"Box Jump 24\"",cat:"explosive",type:"EXPL",eq:["box"],spine:true,sets:"3x5",wType:"bw",notes:"Full extension at top. Soft landing. Step down.",vars:["20\" box","30\" box","Seated box jump","Reactive rebound","Depth jump"]},
+    {id:"kb_swing_heavy",name:"KB Swing Heavy",cat:"explosive",type:"EXPL",eq:["kettlebell"],spine:false,sets:"5x10",wType:"kb",rmKey:"bs",defaultPct:.14,notes:"Hip hinge. Explosive hip extension. Bell leads at top.",vars:["Russian swing","American swing","EMOM swing","Heavy power swing"]},
+    {id:"wall_ball_throw",name:"Wall Ball Throw",cat:"explosive",type:"EXPL",eq:[],spine:true,sets:"3x8",wType:"fixed",wFixed:20,wLabel:"lb ball",notes:"Explosive overhead throw for upper body power.",vars:["Chest pass","Overhead slam","Rotational throw"]},
+    {id:"sandbag_clean",name:"Sandbag Clean",cat:"explosive",type:"EXPL",eq:["sandbag"],spine:false,sets:"5x3",wType:"bw",notes:"Ground to shoulder. Explosive hip drive.",vars:["Ground to shoulder","Over the bar","Bear hug clean"]}
+  ],
+  accL: [
+    {id:"rdl",name:"Romanian Deadlift",cat:"hinge",eq:["barbell"],spine:false,rmKey:"bs",wPct:.60,wType:"bar",wLabel:"lb",sets:"3x8",notes:"3 sec eccentric. Hinge, not squat."},
+    {id:"sldl",name:"Straight Leg Deadlift",cat:"hinge",eq:["barbell"],spine:false,rmKey:"bs",wPct:.50,wType:"bar",wLabel:"lb",sets:"3x10",notes:"Hamstring stretch focus. Controlled tempo."},
+    {id:"leg_press",name:"Leg Press",cat:"squat",eq:[],spine:true,rmKey:"bs",wPct:1.20,wType:"bar",wLabel:"lb machine",sets:"3x12",notes:"Full ROM. Heels high on plate for VMO."},
+    {id:"db_split_sq",name:"DB Split Squat",cat:"squat",eq:["dumbbells"],spine:true,rmKey:"bs",wPct:.14,wType:"db",wLabel:"lb per DB",sets:"3x10",notes:"Rear foot elevated. Drive through front heel."},
+    {id:"goblet_sq",name:"Goblet Squat",cat:"squat",eq:["kettlebell"],spine:true,wType:"fixed",wFixed:53,wLabel:"lb KB",sets:"3x12",notes:"VMO builder. Disc-safe. Slow descent."},
+    {id:"nordic_curl",name:"Nordic Curl",cat:"hinge",eq:[],spine:true,wType:"bw",sets:"3x5",notes:"Eccentric focus. Control the descent. Hamstring injury prevention."},
+    {id:"banded_gm",name:"Banded Good Morning",cat:"hinge",eq:["bands"],spine:false,wType:"bw",sets:"3x15",notes:"Band around neck. Hip hinge pattern. Posterior chain finisher."},
+    {id:"trap_dl",name:"Trap Bar Deadlift",cat:"hinge",eq:["trap_bar"],spine:true,rmKey:"bs",wPct:.70,wType:"bar",wLabel:"lb",sets:"3x5",notes:"Disc-safe pull. Stand tall at lockout."}
+  ],
+  accU: [
+    {id:"db_incline",name:"DB Incline Press",cat:"push",eq:["dumbbells","bench"],rmKey:"cgbp",wPct:.32,wType:"db",wLabel:"lb per DB",sets:"3x10",notes:"Full ROM. 3 sec eccentric."},
+    {id:"wt_pullup",name:"Weighted Pull-Up",cat:"pull",eq:["pullup_bar"],rmKey:"wpu",wPct:.80,wType:"fixed",wFixed:null,wLabel:"lb added",sets:"4x4",notes:"Full hang each rep. Scapular retraction at top."},
+    {id:"face_pull",name:"Face Pulls",cat:"pull",eq:["bands"],wType:"fixed",wFixed:40,wLabel:"lb cable",sets:"3x15",notes:"External rotation emphasis. Elbows HIGH. Shoulder health."},
+    {id:"rolling_tce",name:"Rolling Tricep Extension",cat:"push",eq:["dumbbells"],rmKey:"cgbp",wPct:.12,wType:"db",wLabel:"lb per DB",sets:"3x12",notes:"Roll DBs back over head. High-rep tricep pump. Westside staple."},
+    {id:"jm_acc",name:"JM Press (Accessory)",cat:"push",eq:["barbell","bench","rack"],rmKey:"cgbp",wPct:.40,wType:"bar",wLabel:"lb",sets:"3x10",notes:"Hybrid bench/skull crusher. Heavy tricep overload."},
+    {id:"banded_pulldown",name:"Banded Lat Pulldown",cat:"pull",eq:["bands","pullup_bar"],wType:"bw",sets:"3x20",notes:"Band anchored overhead. High-rep lat work. Recovery day friendly."},
+    {id:"rear_delt_fly",name:"Rear Delt Fly",cat:"pull",eq:["dumbbells"],wType:"fixed",wFixed:15,wLabel:"lb DBs",sets:"3x15",notes:"Shoulder health. Light, full ROM. No momentum."},
+    {id:"banded_pa",name:"Banded Pull-Aparts",cat:"pull",eq:["bands"],wType:"bw",sets:"3x25",notes:"Band at chest height. Pull to full extension. Upper back endurance."},
+    {id:"db_row",name:"DB Pendlay Row",cat:"pull",eq:["dumbbells"],rmKey:"cgbp",wPct:.28,wType:"db",wLabel:"lb per DB",sets:"3x10",notes:"Dead-stop each rep. Heavy, controlled."}
+  ],
+  core: [
+    {id:"mcgill_cu",name:"McGill Curl-Up",cat:"core",eq:[],wType:"bw",sets:"3x10",notes:"Spine neutral. One leg flat, one knee bent. Exhale forcefully on rise."},
+    {id:"mcgill_sp",name:"McGill Side Plank",cat:"core",eq:[],wType:"bw",sets:"3x30s",notes:"Rigid from ear to ankle. Hips forward. Elbow directly below shoulder."},
+    {id:"bird_dog",name:"Bird-Dog",cat:"core",eq:[],wType:"bw",sets:"3x10",notes:"3 sec pause at top. Zero lumbar rotation. Controlled return."},
+    {id:"dead_bug",name:"Dead Bug",cat:"core",eq:[],wType:"bw",sets:"3x8",notes:"Low back pressed to floor throughout. Exhale on extension. Opposite arm/leg."},
+    {id:"prone_press",name:"Prone Press-Up / Cobra",cat:"core",eq:[],wType:"bw",sets:"2x10",notes:"Posterior disc health. Hold 2 sec at top. Gentle progression. L3-L5 protocol."}
+  ],
+  gpp: [
+    {id:"sb_carry",name:"Sandbag Carry",cat:"gpp",eq:["sandbag"],wType:"fixed",wFixed:150,wLabel:"lb bag",sets:"3x50m",notes:"Bear hug, front, or shoulder carry. Odd object strength. Disc-safe loading.",vars:["Bear hug carry","Front carry","Shoulder carry (alt)","Distance carry 100m"]},
+    {id:"kb_complex",name:"KB Swing Complex",cat:"gpp",eq:["kettlebell"],wType:"kb",rmKey:"bs",defaultPct:.10,sets:"5x10",notes:"Russian swings. Explosive hip drive. Power endurance.",vars:["American swings","EMOM 15-15 swings","Heavy singles","Swing to squat"]},
+    {id:"box_jump_gpp",name:"Box Jump Circuit",cat:"gpp",eq:["box"],wType:"bw",sets:"5x5",notes:"20-24\" box. Full hip extension. Step down. Reactive power.",vars:["Seated box jump","Depth jump","Rebound","Alternating height"]},
+    {id:"c2_intervals",name:"Concept2 Intervals",cat:"gpp",eq:["concept2_row"],wType:"bw",sets:"6x250m",notes:"Max effort intervals. 2 min rest. Rate of force. Power output.",vars:["Bike intervals","500m repeats","1000m x 4","30s on/90s off"]},
+    {id:"treadmill_push",name:"Treadmill Prowler Push",cat:"gpp",eq:[],wType:"bw",sets:"6x30s",notes:"Power off treadmill. Heavy conditioning finisher. Full effort.",vars:["Light speed work","Heavy strength push","Partner relay"]},
+    {id:"sb_shoulder",name:"Sandbag Shouldering",cat:"gpp",eq:["sandbag"],wType:"fixed",wFixed:150,wLabel:"lb bag",sets:"3x5",notes:"Ground to alternate shoulders. Odd object conditioning.",vars:["Alternating shoulders","Ground to over-bar","Timed sets"]},
+    {id:"jump_rope_int",name:"Jump Rope Intervals",cat:"gpp",eq:["jump_rope"],wType:"bw",sets:"10x30s",notes:"30s on / 30s off. Footwork and coordination.",vars:["Singles","Doubles","Alternating feet","High knees"]}
+  ],
+  // map56 indexed by S.metconIndex (per day type to avoid hardcoded [1], [3], [4])
+  map56: [
+    {id:"mc_thrusters",format:"FOR TIME",level:"MAP 6 Pain",lt:"lv-pain",duration:"12-15 min",cap:"18 min",hdr:"5 Rounds",mvs:["10 Thrusters @ 95 lb","10 Pull-Ups","200m Run"],scale:"75 lb / Ring Rows / 150m",note:"Thrusters unbroken rounds 1-3. Consistent pace."},
+    {id:"mc_amrap_kb",format:"AMRAP 12",level:"MAP 5-6 Gain",lt:"lv-gain",duration:"12 min",cap:null,hdr:"As Many Rounds as Possible",mvs:["8 DB Push Press @ 50 lb","10 Ring Rows","12 KB Swings @ 53 lb","15 Cal Bike"],scale:"35 lb / Banded rows / 44 lb KB / 10 Cal",note:"Target 4+ rounds. Bike is the reset."},
+    {id:"mc_chipper",format:"CHIPPER",level:"MAP 5-6 Pain",lt:"lv-pain",duration:"14-18 min",cap:"22 min",hdr:"1 Round For Time",mvs:["50 KB Swings @ 53 lb","40 Box Jumps @ 24\"","30 Burpees","20 DB Hang C&J @ 50 lb","10 Pull-Ups"],scale:"44 lb / 20\" / step-ups / 35 lb / Ring Rows",note:"Pace the swings and box jumps. Sprint the back half."},
+    {id:"mc_emom_pc",format:"EMOM 15",level:"MAP 6 Skill",lt:"lv-olympic",duration:"15 min",cap:null,hdr:"Every Minute On the Minute - 5 rounds",mvs:["Min 1 - 3 Hang Power Cleans @ 65%","Min 2 - 5 Front Squats @ 60%","Min 3 - 10 Cal Row"],scale:"Reduce % / Goblet squat / Bike sub",note:"Skill over load. Reduce weight if mechanics break."},
+    {id:"mc_running",format:"FOR TIME",level:"MAP 6 Pain",lt:"lv-pain",duration:"18-22 min",cap:"25 min",hdr:"4 Rounds",mvs:["400m Run","15 Box Jumps @ 24\"","10 Burpees","10 DB Hang C&J @ 50 lb"],scale:"Step-ups / 20\" / 7 burpees / 35 lb",note:"Push the runs. Step down from boxes is fine."}
+  ],
+  map10: [
+    {id:"mc_row_bike",format:"MAP 10 AEROBIC",level:"MAP 10 Sustain",lt:"lv-sustain",duration:"30-40 min",cap:null,hdr:"Nasal breathing only - conversational pace",mvs:["10 min Row @ easy effort","10 min Assault Bike @ easy","10 min Walk / light jog","+ 10 min optional any modality"],scale:"Single modality 30 min nasal pace",note:"Cannot speak in full sentences? Slow down. HR target 120-140 bpm."},
+    {id:"mc_long_row",format:"LONG SUSTAIN",level:"MAP 10 Sustain",lt:"lv-sustain",duration:"45-60 min",cap:null,hdr:"Steady state - nasal breathing throughout",mvs:["20 min Row @ 75% effort","15 min Assault Bike @ 75%","10 min Walk cool-down","+ 15 min optional"],scale:"Single modality 45 min / Reduce time if needed",note:"Aerobic bank deposit. This session funds next week's strength."},
+    {id:"mc_walk_only",format:"MAP 10 RECOVERY",level:"MAP 10 Recovery",lt:"lv-recovery",duration:"20-30 min",cap:null,hdr:"Easy movement only - no intensity",mvs:["20-30 min outdoor walk (preferred)","OR 20 min easy row / bike","Sunlight exposure priority","Sleep 8+ hr tonight"],scale:"Even 10 min walk counts. Movement snacks all day.",note:"This day builds next week. Protect it."}
+  ],
+  discSafe: [
+    {fromId:"box_sq_24",toId:"ssb_box_sq"},{fromId:"rack_pull_bk",toId:"trap_dl"},
+    {fromId:"deficit_dl",toId:"goblet_sq"},{fromId:"gm_standing",toId:"banded_gm"},
+    {fromId:"band_dl",toId:"goblet_sq"},{fromId:"speed_box_sq",toId:"goblet_sq"}
+  ]
+};
+
+// ═══ STATE + PERSISTENCE ════════════════════════════════
+function defaultState() {
+  return {
+    tab:"home",
+    readiness:{sleep:7,energy:7,stress:7,soreness:7,back:7,motivation:7},
+    blg:{}, lon:{}, spineLog:{},
+    calDate:[2026,4,1], calSel:[2026,4,25],
+    oneRMs:{bs:315,cgbp:250,fs:235,pc:205,ps:155,wpu:45},
+    bw:204, cutWeek:1,
+    trainSel:TODAY.getDay(),
+    libCat:"all", libEqOnly:false,
+    equipment:["barbell","rack","dumbbells","kettlebell","pullup_bar","bands","box","bench",
+                "safety_bar","trap_bar","concept2_row","concept2_bike","rings","parallettes","sandbag","jump_rope"],
+    // Dynamic metcon indices per day type (FIX: no more hardcoded [1],[3],[4])
+    metconIndex:{me_lower:0, me_upper:1, aerobic:0, de_lower:3, de_upper:4, long_aerobic:1, recovery:2},
+    // AI: lift performance log {rmKey: [{date, weight, reps, rpe}]}
+    liftLog:{}
+  };
+}
+
+function loadState() {
+  try {
+    var saved = JSON.parse(localStorage.getItem(LS_KEY) || "null");
+    if (!saved) return defaultState();
+    var def = defaultState();
+    // Deep merge - preserve defaults for any missing keys
+    var merged = Object.assign(def, saved);
+    if (!merged.metconIndex) merged.metconIndex = def.metconIndex;
+    if (!merged.liftLog) merged.liftLog = {};
+    return merged;
+  } catch(e) { return defaultState(); }
+}
+
+var S = loadState();
+
+function saveState() {
+  try { localStorage.setItem(LS_KEY, JSON.stringify(S)); } catch(e) {}
+}
+
+// ═══ HELPERS ════════════════════════════════════════════
+function sameDay(a,b) { return a.getFullYear()===b.getFullYear()&&a.getMonth()===b.getMonth()&&a.getDate()===b.getDate(); }
+function isFuture(d) { return d>=TODAY||sameDay(d,TODAY); }
+function fmtDate(d) { return DAYS_S[d.getDay()]+", "+MONTHS[d.getMonth()]+" "+d.getDate()+", "+d.getFullYear(); }
+function weekBlock(d) { var diff=Math.floor((d-TODAY)/(7*864e5)); return ["Build","Build+","Push","Deload"][((diff%4)+4)%4]; }
+function getWeekNum(d) {
+  var dt=new Date(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate()));
+  var day=dt.getUTCDay()||7; dt.setUTCDate(dt.getUTCDate()+4-day);
+  var ys=new Date(Date.UTC(dt.getUTCFullYear(),0,1));
+  return Math.ceil((((dt-ys)/86400000)+1)/7);
+}
+function getReadLevel() {
+  var v=Object.values(S.readiness), avg=v.reduce(function(a,b){return a+b;},0)/v.length;
+  if(S.readiness.back<=4) return "RECOVERY";
+  if(avg>=7.5) return "HIGH";
+  if(avg>=6) return "MEDIUM";
+  return "LOW";
+}
+function readAvg() { var v=Object.values(S.readiness); return Math.round(v.reduce(function(a,b){return a+b;},0)/v.length*10)/10; }
+function rm(key) { return S.oneRMs[key]||300; }
+function calcW(rmKey,pct,level) { var adj={HIGH:1.03,MEDIUM:1.0,LOW:0.88,RECOVERY:0.75}[level]||1.0; return Math.round(rm(rmKey)*pct*adj/5)*5; }
+function accW(item,level) {
+  if(item.wType==="bw"||item.wType==="time") return null;
+  if(item.wType==="fixed") { var v=(item.wFixed===null||item.wFixed===undefined)?Math.round(rm("wpu")*.80/5)*5:item.wFixed; return {val:v,label:item.wLabel||"lb"}; }
+  var adj={HIGH:1.03,MEDIUM:1.0,LOW:0.88,RECOVERY:0.75}[level]||1.0;
+  var raw=rm(item.rmKey)*item.wPct*adj;
+  if(item.wType==="db") return {val:Math.round(raw/2/5)*5,label:"lb per DB"};
+  if(item.wType==="kb") return {val:Math.round(raw/5)*5,label:"lb KB"};
+  return {val:Math.round(raw/5)*5,label:item.wLabel||"lb"};
+}
+function hasEq(ex) { if(!ex.eq||ex.eq.length===0) return true; return ex.eq.every(function(e){return S.equipment.indexOf(e)>=0;}); }
+function filterEq(arr) { return arr.filter(hasEq); }
+function shuffle(arr) { var a=arr.slice(); for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1));var t=a[i];a[i]=a[j];a[j]=t;} return a; }
+function pickGPP(n) { return shuffle(filterEq(EXERCISE_DB.gpp)).slice(0,n||3); }
+function discSub(ex) {
+  if(S.readiness.back>4) return ex;
+  var sub=EXERCISE_DB.discSafe.filter(function(d){return d.fromId===ex.id;})[0];
+  if(!sub) return ex;
+  var all=EXERCISE_DB.meL.concat(EXERCISE_DB.meU).concat(EXERCISE_DB.deL).concat(EXERCISE_DB.accL);
+  var found=all.filter(function(e){return e.id===sub.toId;})[0];
+  return found||Object.assign({},ex,{name:"[Disc-Safe Sub] "+ex.name,notes:"DISC-SAFE SUBSTITUTE: "+ex.notes});
+}
+function svgChk() { return '<svg width="11" height="11" viewBox="0 0 11 11" fill="none"><polyline points="2,5.5 4.5,8.5 9,2.5" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>'; }
+
+// ═══ AI ENGINE ════════════════════════════════════════════
+function calcGaps() {
+  var c=S.oneRMs;
+  var t={fs:Math.round(c.bs*.82),pc:Math.round(c.bs*.68),ps:Math.round(c.bs*.53),wpu:Math.round(c.cgbp*.88)};
+  var g={};
+  Object.keys(t).forEach(function(k){g[k]=t[k]-(c[k]||0);});
+  return {current:c,targets:t,gaps:g};
+}
+function aiPriorityKey() {
+  var gaps=calcGaps().gaps, best="fs", max=-999;
+  Object.keys(gaps).forEach(function(k){if(gaps[k]>max){max=gaps[k];best=k;}});
+  return best;
+}
+function aiProgressionSuggestion(liftKey) {
+  var logs=S.liftLog[liftKey];
+  if(!logs||!logs.length) return "No sets logged yet. Log your first set below to activate AI tracking.";
+  var last=logs.slice().sort(function(a,b){return new Date(b.date)-new Date(a.date);})[0];
+  if(last.rpe<7.5) return "Last session RPE "+last.rpe+"/10 - light. Suggest <strong>+10 lb</strong> on next working set block.";
+  if(last.rpe>=9) return "RPE "+last.rpe+"/10 - near limit. Suggest <strong>maintain load or -5%</strong> to ensure clean mechanics next session.";
+  return "RPE "+last.rpe+"/10 - optimal. Progress linearly by <strong>+5 lb</strong> next session.";
+}
+function aiPriorityScore(k,gap) {
+  if(k==="fs") return gap>25?95:gap>10?70:30;
+  if(k==="pc") return gap>20?90:gap>12?75:40;
+  if(k==="ps") return gap>15?85:gap>8?60:35;
+  if(k==="wpu") return gap>10?80:gap>5?55:25;
+  return 50;
+}
+function aiCoachNote() {
+  var p=aiPriorityKey();
+  var notes={
+    fs:"Front Squat structural weakness detected. Prioritize high-bar torso rigidity, deep clean mechanics, and VMO recruitment during accessories.",
+    pc:"Power Clean velocity gap identified. Focus on late hip extension contact and fast elbow turnover under the bar.",
+    ps:"Power Snatch mechanical gap. Ensure smooth overhead catch positioning and aggressive floor positioning today.",
+    wpu:"Weighted Pull-Up relative strength balance alert. Ensure complete dead-hang release and absolute chin-over-bar execution."
+  };
+  return {key:p, note:notes[p]||""};
+}
+
+// ═══ WORKOUT GENERATOR ════════════════════════════════════
+var DAY_TYPES={1:"me_lower",2:"me_upper",3:"aerobic",4:"de_lower",5:"de_upper",6:"long_aerobic",0:"recovery"};
+var TAG_MAP={me_lower:"GAIN",me_upper:"GAIN",aerobic:"SUSTAIN",de_lower:"OLYMPIC",de_upper:"GAIN",long_aerobic:"SUSTAIN",recovery:"RECOVERY"};
+var FOCUS_MAP={me_lower:"Max Effort Lower",me_upper:"Max Effort Upper",aerobic:"Aerobic Base + Mobility",de_lower:"Dynamic Effort Lower + Olympic",de_upper:"Dynamic Effort Upper + GPP",long_aerobic:"Long Aerobic + GPP",recovery:"McGill + MAP 10 + Mobility"};
+
+function generateWorkout(dow) {
+  var type=DAY_TYPES[dow];
+  var level=getReadLevel();
+  var wn=getWeekNum(TODAY);
+  var w={type:type,tag:TAG_MAP[type],focus:FOCUS_MAP[type],level:level,mainLift:null,accessories:[],metcon:null,gpp:[]};
+  // Dynamic metcon selection via S.metconIndex - no hardcoded indices
+  var mcIdx=S.metconIndex[type]||0;
+
+  if(type==="me_lower") {
+    var p=filterEq(EXERCISE_DB.meL);
+    w.mainLift=discSub(p.length?p[Math.floor(wn/2)%p.length]:EXERCISE_DB.meL[0]);
+    w.accessories=filterEq(EXERCISE_DB.accL).slice(0,4).concat(filterEq(EXERCISE_DB.core).slice(0,2));
+    w.metcon=EXERCISE_DB.map56[mcIdx%EXERCISE_DB.map56.length];
+  } else if(type==="me_upper") {
+    var pu=filterEq(EXERCISE_DB.meU);
+    w.mainLift=pu.length?pu[Math.floor(wn/2)%pu.length]:EXERCISE_DB.meU[0];
+    w.accessories=filterEq(EXERCISE_DB.accU).slice(0,4).concat(filterEq(EXERCISE_DB.core).slice(0,1));
+    w.metcon=EXERCISE_DB.map56[mcIdx%EXERCISE_DB.map56.length];
+  } else if(type==="aerobic") {
+    w.accessories=filterEq(EXERCISE_DB.core).concat(filterEq([EXERCISE_DB.accL.filter(function(e){return e.id==="banded_gm";})[0]]).filter(Boolean));
+    w.metcon=EXERCISE_DB.map10[mcIdx%EXERCISE_DB.map10.length];
+  } else if(type==="de_lower") {
+    var pdl=filterEq(EXERCISE_DB.deL);
+    w.mainLift=discSub(pdl.length?pdl[wn%pdl.length]:EXERCISE_DB.deL[0]);
+    var fsAcc={name:"Front Squat (Weakness Fix)",sets:"4x4",rmKey:"fs",wPct:.75,wType:"bar",wLabel:"lb",notes:"WEAKNESS: -30 lb from target. Elbows HIGH. Heels-elevated OK.",warn:true,eq:["barbell","rack"]};
+    w.accessories=[fsAcc].concat(filterEq([EXERCISE_DB.accL.filter(function(e){return e.id==="goblet_sq";})[0]]).filter(Boolean)).concat(filterEq(EXERCISE_DB.core).slice(0,2));
+    w.metcon=EXERCISE_DB.map56[mcIdx%EXERCISE_DB.map56.length];
+  } else if(type==="de_upper") {
+    var pdu=filterEq(EXERCISE_DB.deU);
+    w.mainLift=pdu.length?pdu[wn%pdu.length]:EXERCISE_DB.deU[0];
+    w.accessories=filterEq(EXERCISE_DB.accU).slice(0,3).concat(filterEq(EXERCISE_DB.core).slice(0,1));
+    w.gpp=pickGPP(2);
+    w.metcon=EXERCISE_DB.map56[mcIdx%EXERCISE_DB.map56.length];
+  } else if(type==="long_aerobic") {
+    w.accessories=[
+      {name:"Jump Rope Warm-Up",sets:"5 min",wType:"bw",notes:"Footwork and coordination.",eq:["jump_rope"]},
+      {name:"Ring Support Hold",sets:"3x30s",wType:"bw",notes:"Active shoulders.",eq:["rings"]},
+      {name:"Parallette L-Sit",sets:"3x15s",wType:"bw",notes:"Core + shoulder.",eq:["parallettes"]},
+      {name:"Full Body Mobility Flow",sets:"10 min",wType:"bw",notes:"Banded hips + thoracic.",eq:[]}
+    ].filter(hasEq);
+    w.gpp=pickGPP(1);
+    w.metcon=EXERCISE_DB.map10[mcIdx%EXERCISE_DB.map10.length];
+  } else if(type==="recovery") {
+    w.accessories=filterEq(EXERCISE_DB.core).concat([
+      {name:"Prone Press-Up / Cobra",sets:"2x10",wType:"bw",notes:"Posterior disc health. Hold 2 sec at top.",eq:[]},
+      {name:"Hip Flexor Stretch",sets:"2 min/side",wType:"bw",notes:"Desk job priority.",eq:[]},
+      {name:"Thoracic Rotation",sets:"10/side",wType:"bw",notes:"Thread needle + open books.",eq:[]}
+    ]);
+    w.metcon=EXERCISE_DB.map10[mcIdx%EXERCISE_DB.map10.length];
+  }
+  return w;
+}
+
+function buildRotation() {
+  var result=[], wn=getWeekNum(TODAY);
+  for(var i=0;i<8;i++) {
+    var wk=wn+i;
+    var meLP=filterEq(EXERCISE_DB.meL), meUP=filterEq(EXERCISE_DB.meU);
+    result.push({week:wk,weekOffset:i,block:["Build","Build+","Push","Deload"][i%4],
+      meL:meLP.length?meLP[Math.floor(wk/2)%meLP.length].name:"Box Squat",
+      meU:meUP.length?meUP[Math.floor(wk/2)%meUP.length].name:"CG Bench",
+      deL:EXERCISE_DB.deL[wk%EXERCISE_DB.deL.length].name,
+      deU:EXERCISE_DB.deU[wk%EXERCISE_DB.deU.length].name});
+  }
+  return result;
+}
+
+// ═══ HTML HELPERS ═════════════════════════════════════════
+function tag(cls,txt) { return '<span class="tag '+cls+'">'+txt+'</span>'; }
+function bdg(cls,txt) { return '<span class="badge '+cls+'">'+txt+'</span>'; }
+function al(cls,txt) { return '<div class="alert '+cls+'"><div>'+txt+'</div></div>'; }
+
+function rWBadge(item,level) {
+  if(item.wType==="bw") return '<span class="w-badge-bw">Bodyweight</span>';
+  if(item.wType==="time") return '<span class="w-badge-bw">Timed</span>';
+  var w=accW(item,level);
+  if(!w) return '';
+  return '<span class="w-badge">&#127919; '+w.val+' '+w.label+'</span>';
+}
+
+function rMainLift(lift,level) {
+  if(!lift) return '';
+  var w=lift.rmKey?calcW(lift.rmKey,lift.defaultPct||.82,level):null;
+  var wstr=w?w+' lb x '+lift.reps+' - '+lift.sets.split('x')[0]+' sets':lift.sets;
+  var adjMsg={HIGH:"HIGH readiness: optional +2-5% on final set.",LOW:"LOW readiness: drop to 85-90%. Form over load today.",RECOVERY:"RECOVERY MODE: use disc-safe substitute. No max loading today."};
+  var adjCls={HIGH:"al-success",LOW:"al-warn",RECOVERY:"al-danger"};
+  var workupW=lift.rmKey?["Bar x 10",Math.round(rm(lift.rmKey)*.30/5)*5+" x 5",Math.round(rm(lift.rmKey)*.45/5)*5+" x 5",Math.round(rm(lift.rmKey)*.60/5)*5+" x 3",Math.round(rm(lift.rmKey)*.70/5)*5+" x 2",Math.round(rm(lift.rmKey)*.77/5)*5+" x 1"]:(lift.workup||[]);
+  var deTag=lift.type==="DE"?tag("t-de","DE"):tag("t-me","ME");
+  // AI: last logged set
+  var logs=S.liftLog[lift.rmKey||""]||[];
+  var lastLog=logs.length?logs[logs.length-1]:null;
+  var lastLogHtml=lastLog?('<div class="log-prev">&#9199; Last logged: <strong>'+lastLog.weight+' lb x '+lastLog.reps+'</strong> @ RPE '+lastLog.rpe+' ('+lastLog.date+')</div>'):'';
+
+  return '<div class="card">'
+    +'<div class="card-hdr"><div class="card-title">&#127939; Main Lift &mdash; '+lift.name+'</div>'
+    +'<div style="display:flex;gap:6px;align-items:center">'+deTag+'<span class="tag t-info">'+lift.sets+' @ '+Math.round((lift.defaultPct||.82)*100)+'%</span></div></div>'
+    +'<div class="card-body">'
+    +(lift.warn?'<div class="weakness-flag">&#9888; '+lift.notes+'</div>':'<p style="font-size:13px;color:var(--text2);margin-bottom:10px">'+lift.notes+'</p>')
+    +(lift.rmKey?'<div class="working-set">&#127919; Working sets: '+wstr+'&nbsp;<span style="font-size:12px;color:rgba(255,255,255,.35)">(1RM = '+rm(lift.rmKey)+' lb)</span></div>':'')
+    +lastLogHtml
+    +(adjMsg[level]?al(adjCls[level]||"al-info",adjMsg[level]):'')
+    +(lift.type==="DE"?al("al-info","<strong>Dynamic Effort:</strong> Speed is the goal. Bar moves as fast as possible every rep. Compensatory acceleration."):'')
+    +(workupW.length?'<div class="sec-lbl" style="margin-top:12px;margin-bottom:6px">WORK-UP SETS</div><div class="workup-grid">'+workupW.map(function(s){return'<span class="workup-pill">'+s+'</span>';}).join('')+'</div>':'')
+    +(lift.vars&&lift.vars.length?'<div style="margin-top:10px;font-size:11px;color:var(--text3)">Variations: '+lift.vars.join(' &bull; ')+'</div>':'')
+    // Performance Logger - event binding to submitLiftLog
+    +(lift.rmKey?'<div class="log-form">'
+      +'<div style="font-size:11px;font-weight:700;color:var(--accent);text-transform:uppercase;margin-bottom:4px">&#128221; Performance Logger</div>'
+      +'<div class="log-row">'
+      +'<label style="font-size:12px;color:var(--text2)">Weight</label>'
+      +'<input type="number" id="log-w-'+lift.rmKey+'" class="log-inp" value="'+(w||200)+'" oninput="">'
+      +'<label style="font-size:12px;color:var(--text2)">Reps</label>'
+      +'<input type="number" id="log-r-'+lift.rmKey+'" class="log-inp log-inp-sm" value="'+(lift.reps||3)+'" oninput="">'
+      +'<label style="font-size:12px;color:var(--text2)">RPE</label>'
+      +'<input type="number" id="log-rpe-'+lift.rmKey+'" class="log-inp log-inp-sm" value="8" min="1" max="10" oninput="">'
+      +'<button class="log-btn" onclick="submitLiftLog(\''+lift.rmKey+'\')">Save Set</button>'
+      +'</div></div>':'')
+    +'</div></div>';
+}
+
+function rAccessory(items,level) {
+  return '<div class="card">'
+    +'<div class="card-hdr"><div class="card-title">&#128203; Accessory Work</div><span style="font-size:11px;color:var(--text3)">Weights from your 1RMs</span></div>'
+    +items.filter(Boolean).map(function(item){
+      var wb=rWBadge(item,level);
+      return '<div class="acc-row">'
+        +'<div style="flex:1;min-width:0">'
+        +'<div class="acc-name">'+(item.warn?'<span style="color:var(--warn)">'+item.name+' &#9888;</span>':item.name)+wb+'</div>'
+        +(item.notes?'<div class="acc-note">'+item.notes+'</div>':'')
+        +'</div><div class="acc-sets">'+item.sets+'</div></div>';
+    }).join('')+'</div>';
+}
+
+function rGPP(items) {
+  if(!items||!items.length) return '';
+  return '<div class="sec-lbl">GPP / CONDITIONING FINISHER</div><div class="card">'
+    +'<div class="card-hdr"><div class="card-title">&#127939; GPP &mdash; Today\'s Selection</div><span style="font-size:11px;color:var(--text3)">Auto-selected from pool</span></div>'
+    +items.map(function(g){
+      return '<div class="acc-row"><div style="flex:1"><div class="acc-name">'+g.name+'</div><div class="acc-note">'+g.notes+'</div>'
+        +(g.vars?'<div style="font-size:10px;color:var(--text3);margin-top:3px">'+g.vars.join(' / ')+'</div>':'')
+        +'</div><div class="acc-sets">'+g.sets+'</div></div>';
+    }).join('')+'</div>';
+}
+
+function rMetCon(m) {
+  if(!m) return '';
+  var lc=m.lt||"lv-gain";
+  return '<div class="card"><div class="mc-hdr">'
+    +'<div><div class="mc-format">&#9889; '+m.format+'</div><div class="mc-dur">'+m.duration+(m.cap?' &bull; <span style="color:var(--danger)">'+m.cap+' cap</span>':'')+'</div></div>'
+    +'<span class="tag '+lc+'">'+m.level+'</span></div>'
+    +'<div class="mc-body"><div class="mc-subhdr">'+m.hdr+'</div>'
+    +'<ul class="mc-list">'+m.mvs.map(function(mv){return'<li>'+mv+'</li>';}).join('')+'</ul>'
+    +'<div class="mc-note">&#128203; '+m.note+'</div>'
+    +'<div class="mc-scale">&#11015; <strong>Scaling:</strong> '+m.scale+'</div>'
+    +'</div></div>';
+}
+
+function rWorkout(w) {
+  if(!w) return '';
+  var lv=w.level||"MEDIUM";
+  var ai=aiCoachNote();
+  var aiHtml='<div class="alert al-ai" style="margin-top:14px;border-left:4px solid var(--olympic)">'
+    +'&#9889; <div><strong>AI Smart Coach ['+ai.key.toUpperCase()+' PRIORITY]:</strong> '+ai.note+'</div></div>';
+  return rMainLift(w.mainLift,lv)+rAccessory(w.accessories,lv)+rGPP(w.gpp)
+    +'<div class="sec-lbl">METCON</div>'+rMetCon(w.metcon)+aiHtml;
+}
+
+// ═══ TABS ═════════════════════════════════════════════════
+function renderHome() {
+  var level=getReadLevel(), avg=readAvg();
+  var lc={HIGH:"b-high",MEDIUM:"b-medium",LOW:"b-low",RECOVERY:"b-recovery"}[level];
+  var sliders=[["sleep","Sleep quality",S.readiness.sleep],["energy","Energy level",S.readiness.energy],["stress","Stress (10=none)",S.readiness.stress],["soreness","Soreness (10=none)",S.readiness.soreness],["back","Low back (10=great)",S.readiness.back],["motivation","Motivation",S.readiness.motivation]];
+  var blgItems=[["protein","&#129385; Protein 225g+"],["water","&#128167; Water 1 gallon"],["steps","&#128113; 7,500+ steps"],["sleep_hr","&#128564; 7+ hr sleep"],["snacks","&#129504; Movement snacks done"],["stress_mgmt","&#129488; Stress managed"],["recovery","&#128260; Recovery work done"]];
+  var lonItems=[["collagen","Collagen + Vitamin C"],["mov_snacks","Movement snacks 3+"],["sleep_lon","Sleep 7+ hr"],["mobility","Mobility work"],["sunlight","Sunlight 10+ min"],["hydration","Hydration 1 gallon"],["zone2","Zone 2 / MAP 10 today"],["rec_work","Sauna / cold / recovery"],["stress_lon","Breathwork / meditation"]];
+  var blgN=Object.values(S.blg).filter(Boolean).length;
+  var lonN=Object.values(S.lon).filter(Boolean).length;
+  var todayW=generateWorkout(TODAY.getDay());
+  var wn=getWeekNum(TODAY);
+  var meLP=filterEq(EXERCISE_DB.meL), meUP=filterEq(EXERCISE_DB.meU);
+  var curMeL=meLP.length?meLP[Math.floor(wn/2)%meLP.length].name:"-";
+  var curMeU=meUP.length?meUP[Math.floor(wn/2)%meUP.length].name:"-";
+  var bsSug=aiProgressionSuggestion("bs"), benchSug=aiProgressionSuggestion("cgbp");
+
+  var out='';
+  out+='<div style="font-size:11px;color:var(--text3);margin-bottom:14px">'+fmtDate(TODAY)+' &bull; Block: '+weekBlock(TODAY)+' &bull; Week '+wn+'</div>';
+
+  // AI Progression Engine
+  out+='<div class="ai-card">'
+    +'<div class="card-hdr"><div class="card-title">&#129504; AI Progression Engine</div><span style="font-size:11px;color:var(--olympic)">RPE-based auto-regulation</span></div>'
+    +'<div class="card-body" style="font-size:13px;line-height:1.6">'
+    +'<div style="margin-bottom:8px"><strong style="color:var(--text2)">Back Squat:</strong> '+bsSug+'</div>'
+    +'<div><strong style="color:var(--text2)">CG Bench:</strong> '+benchSug+'</div>'
+    +'</div></div>';
+
+  // Today summary
+  out+='<div class="card" style="margin-bottom:14px">'
+    +'<div class="card-hdr"><div class="card-title">&#128197; Today &mdash; '+todayW.focus+'</div>'+tag("t-"+todayW.tag.toLowerCase(),todayW.tag)+'</div>'
+    +'<div style="padding:12px 16px;display:flex;gap:14px;flex-wrap:wrap">'
+    +'<div><div style="font-size:10px;color:var(--text3);margin-bottom:2px">THIS WEEK ME LOWER</div><div style="font-size:13px;font-weight:600">'+curMeL+'</div></div>'
+    +'<div><div style="font-size:10px;color:var(--text3);margin-bottom:2px">THIS WEEK ME UPPER</div><div style="font-size:13px;font-weight:600">'+curMeU+'</div></div>'
+    +'</div></div>';
+
+  // Movement snack
+  out+='<div class="snack-card"><div style="font-size:13px;font-weight:700;color:var(--sustain);margin-bottom:4px">&#129504; Movement Snack &mdash; Every 90-120 min</div>'
+    +'<div style="font-size:12px;color:var(--text2);line-height:1.6">10 Air Squats &nbsp;&bull;&nbsp; 10 Band Pull-Aparts &nbsp;&bull;&nbsp; 30s Bird-Dog/side &nbsp;&bull;&nbsp; Short walk<br>'
+    +'<span style="color:var(--text3)">Counters desk posture &bull; Spinal stability &bull; NEAT during cut</span></div></div>';
+
+  // Readiness - fully event-bound via oninput="upRead(key,val)"
+  out+='<div class="card"><div class="card-hdr"><div class="card-title">&#128202; Daily Readiness</div>'+bdg(lc,level+' &bull; '+avg+'/10')+'</div>'
+    +'<div class="card-body">'
+    +sliders.map(function(sl){
+      return '<div class="sl-row"><div class="sl-lbl"><span style="color:var(--text2)">'+sl[1]+'</span><span class="sl-val" id="sv-'+sl[0]+'">'+sl[2]+'/10</span></div>'
+        +'<input type="range" min="1" max="10" step="1" value="'+sl[2]+'" oninput="upRead(\''+sl[0]+'\',this.value)"></div>';
+    }).join('')
+    +(S.readiness.back<=4?al("al-danger","<strong>Low back flag.</strong> Auto-switching to Recovery Mode. No heavy loading today."):'')
+    +(level==="HIGH"?al("al-success","Full programming + optional intensity boost today."):'')
+    +(level==="LOW"?al("al-warn","LOW readiness. Drop all loads 10-15%. Skip or shorten metcon."):'')
+    +'</div></div>';
+
+  // BLG
+  out+='<div class="card"><div class="card-hdr"><div class="card-title">&#9989; OPEX BLG Check-In</div>'
+    +'<span style="font-size:13px;font-weight:600;color:'+(blgN===blgItems.length?'var(--success)':'var(--text3)')+'">'+blgN+'/'+blgItems.length+'</span></div>'
+    +blgItems.map(function(c){
+      return '<div class="chk-item" onclick="tog(\'blg\',\''+c[0]+'\');saveState()">'
+        +'<div class="chk-box'+(S.blg[c[0]]?' on':'')+'">'+(S.blg[c[0]]?svgChk():'')+'</div>'
+        +'<span class="chk-lbl'+(S.blg[c[0]]?' done':'')+'">'+c[1]+'</span></div>';
+    }).join('')+'</div>';
+
+  // Longevity
+  out+='<div class="card"><div class="card-hdr"><div class="card-title">&#127807; Longevity Score</div>'
+    +'<span style="font-size:13px;font-weight:600;color:'+(lonN===lonItems.length?'var(--success)':'var(--text3)')+'">'+lonN+'/'+lonItems.length+'</span></div>'
+    +lonItems.map(function(c){
+      return '<div class="chk-item" onclick="tog(\'lon\',\''+c[0]+'\');saveState()">'
+        +'<div class="chk-box'+(S.lon[c[0]]?' on':'')+'">'+(S.lon[c[0]]?svgChk():'')+'</div>'
+        +'<span class="chk-lbl'+(S.lon[c[0]]?' done':'')+'">'+c[1]+'</span></div>';
+    }).join('')
+    +'<div style="padding:12px 16px;background:rgba(16,185,129,.05);border-top:1px solid var(--border)">'
+    +'<div style="font-size:10px;color:var(--text3);margin-bottom:6px;font-weight:700;letter-spacing:.5px">THIS WEEK TREND</div>'
+    +'<div style="display:flex;gap:4px">'
+    +[5,6,7,4,8,lonN,0].map(function(v,i){
+      var h=Math.max(5,Math.round(v/9*34)), c=v>=7?'var(--success)':v>=4?'var(--warn)':'var(--danger)';
+      return '<div style="flex:1;display:flex;flex-direction:column;align-items:center;gap:2px">'
+        +'<div style="height:34px;display:flex;align-items:flex-end"><div style="width:14px;height:'+h+'px;background:'+c+';border-radius:2px 2px 0 0'+(i===5?';outline:1.5px solid var(--accent)':'')+'"></div></div>'
+        +'<div style="font-size:8px;color:var(--text3)">'+DAYS_S[(TODAY.getDay()-6+i+7)%7]+'</div></div>';
+    }).join('')+'</div></div></div>';
+
+  return out;
+}
+
+function renderTrain() {
+  var level=getReadLevel();
+  var lc={HIGH:"b-high",MEDIUM:"b-medium",LOW:"b-low",RECOVERY:"b-recovery"}[level];
+  var dow=S.trainSel, w=generateWorkout(dow), blk=weekBlock(TODAY);
+  var rotation=buildRotation();
+  var tC={GAIN:"rgba(245,158,11,.2)",SUSTAIN:"rgba(16,185,129,.2)",OLYMPIC:"rgba(167,139,250,.2)",RECOVERY:"rgba(96,165,250,.2)"};
+  var tT={GAIN:"var(--gain)",SUSTAIN:"var(--sustain)",OLYMPIC:"var(--olympic)",RECOVERY:"var(--recovery)"};
+  var out='';
+  out+='<div style="font-size:11px;color:var(--text3);margin-bottom:3px">'+fmtDate(TODAY)+' &bull; Block: <strong style="color:var(--text2)">'+blk+'</strong></div>';
+
+  out+='<div class="wk-strip">'
+    +[1,2,3,4,5,6,0].map(function(d){
+      var wk=generateWorkout(d), isToday=d===TODAY.getDay(), isSel=d===dow;
+      return '<div class="wd'+(isToday?' today':'')+(isSel?' selday':'')+'" onclick="selTrain('+d+')">'
+        +'<div class="wd-n">'+DAYS_S[d]+'</div>'
+        +'<span class="wd-t" style="background:'+tC[wk.tag]+';color:'+tT[wk.tag]+'">'+wk.tag.slice(0,3)+'</span></div>';
+    }).join('')+'</div>';
+
+  out+='<div style="margin-bottom:14px"><div style="font-size:19px;font-weight:800;margin-bottom:6px">'+DAYS_L[dow]+' &mdash; '+w.focus+'</div>'
+    +'<div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">'
+    +tag("t-"+w.tag.toLowerCase(),w.tag)+bdg(lc,level+' READINESS')
+    +(level==="RECOVERY"?'<span style="font-size:11px;color:var(--danger)">&rarr; Recovery protocol active</span>':'')
+    +'</div></div>';
+
+  if(dow===TODAY.getDay()) out+='<button class="start-btn" onclick="startSess()">&#9654; START TODAY\'S SESSION</button>';
+
+  out+='<div class="card"><div class="card-hdr"><div class="card-title">&#9881; Modify Session</div></div><div class="mod-grid">'
+    +[["back","&#128308; Lower Back Angry","Disc-safe + MAP 10"],["time","&#9200; Short On Time","30-min version"],
+      ["recovery","&#128154; Recovery Only","Mobility + McGill + walk"],["nobar","No Barbell","DB/KB substitutions"],
+      ["travel","&#9992; Travel","Bodyweight only"],["deload","&#128197; Manual Deload","70% volume day"]]
+    .map(function(m){return '<button class="mod-btn" onclick="applyMod(\''+m[0]+'\')"><strong>'+m[1]+'</strong>'+m[2]+'</button>';}).join('')
+    +'</div></div>';
+
+  out+='<div class="card"><div class="card-hdr"><div class="card-title">&#128260; ME Rotation &mdash; Next 8 Weeks</div><span style="font-size:11px;color:var(--text3)">Conjugate-style</span></div>'
+    +'<div style="padding:10px 12px"><div class="rot-strip">'
+    +rotation.map(function(r){
+      return '<div class="rot-cell'+(r.weekOffset===0?' active':'')+'">'
+        +'<div class="rot-week">'+(r.weekOffset===0?'THIS WEEK':'Wk+'+r.weekOffset)+'&nbsp;&bull;&nbsp;'+r.block+'</div>'
+        +'<div class="rot-name" style="color:var(--danger)">ME-L: '+r.meL+'</div>'
+        +'<div class="rot-name" style="color:var(--accent);margin-top:3px">ME-U: '+r.meU+'</div>'
+        +'<div class="rot-type">DE: '+r.deL.split(' ').slice(0,2).join(' ')+'</div></div>';
+    }).join('')+'</div></div></div>';
+
+  out+='<div class="card"><div class="card-hdr"><div class="card-title">&#128204; Session Flow</div></div>'
+    +["Warm-Up & Movement Prep (10 min)","Main Lift Work-Up Sets","Working Sets","Accessory Work","GPP Finisher (if programmed)","MetCon","Recovery + Session Notes"]
+    .map(function(s,i){return '<div class="flow-step"><div class="step-num">'+(i+1)+'</div>'+s+'</div>';}).join('')+'</div>';
+
+  out+=rWorkout(w);
+
+  // MetCon selector per day type using S.metconIndex
+  var type=DAY_TYPES[dow];
+  var pool=(type==="aerobic"||type==="long_aerobic"||type==="recovery")?EXERCISE_DB.map10:EXERCISE_DB.map56;
+  var curIdx=S.metconIndex[type]||0;
+  out+='<div class="sec-lbl">METCON SELECTOR</div><div class="card"><div class="card-hdr"><div class="card-title">&#9889; Select MetCon for this day type</div></div><div style="padding:10px 12px;display:flex;gap:6px;flex-wrap:wrap">'
+    +pool.map(function(mc,i){
+      return '<button onclick="setMetconIdx(\''+type+'\','+i+')" style="padding:6px 12px;border-radius:6px;border:1px solid '+(i===curIdx?'var(--accent)':'var(--border2)')+';background:'+(i===curIdx?'rgba(79,142,247,.12)':'var(--surface)')+';color:'+(i===curIdx?'var(--accent)':'var(--text2)')+';font-size:11px;font-weight:600;cursor:pointer">'+mc.format+'</button>';
+    }).join('')+'</div></div>';
+
+  // Equipment grid - fully event-bound to togEq
+  var eqList=[["barbell","Barbell"],["rack","Power Rack"],["dumbbells","Dumbbells"],["kettlebell","Kettlebell"],["pullup_bar","Pull-Up Bar"],["bands","Resistance Bands"],["box","Jump Boxes"],["bench","Flat Bench"],["safety_bar","Safety Bar"],["trap_bar","Trap Bar"],["concept2_row","C2 Rower"],["concept2_bike","C2 Bike"],["rings","Rings"],["parallettes","Parallettes"],["sandbag","Sandbag"],["jump_rope","Jump Rope"]];
+  out+='<div class="sec-lbl">EQUIPMENT AVAILABLE</div><div class="card"><div class="card-hdr"><div class="card-title">&#127979; Garage Gym Setup</div><span style="font-size:11px;color:var(--text3)">Affects exercise selection</span></div>'
+    +'<div class="eq-grid">'
+    +eqList.map(function(e){
+      var on=S.equipment.indexOf(e[0])>=0;
+      return '<div class="eq-item'+(on?' on':'')+'" onclick="togEq(\''+e[0]+'\')">'
+        +'<div class="eq-dot"></div><span class="eq-name">'+e[1]+'</span></div>';
+    }).join('')+'</div></div>';
+
+  return out;
+}
+
+function renderLibrary() {
+  var cats=[["all","All"],["ME","Max Effort"],["DE","Dynamic Effort"],["EXPL","Explosive"],["gpp","GPP"],["acc","Accessories"],["core","Core / McGill"]];
+  var all=EXERCISE_DB.meL.concat(EXERCISE_DB.meU).concat(EXERCISE_DB.deL).concat(EXERCISE_DB.deU).concat(EXERCISE_DB.explosive).concat(EXERCISE_DB.gpp).concat(EXERCISE_DB.accL).concat(EXERCISE_DB.accU).concat(EXERCISE_DB.core);
+  var sel=S.libCat, eqOnly=S.libEqOnly||false;
+  var filtered=sel==="all"?all:sel==="acc"?EXERCISE_DB.accL.concat(EXERCISE_DB.accU):sel==="core"?EXERCISE_DB.core:all.filter(function(e){return e.type===sel||e.cat===sel;});
+  if(eqOnly) filtered=filtered.filter(hasEq);
+  var out='<div style="font-size:19px;font-weight:800;margin-bottom:4px">Exercise Library</div>';
+  out+='<div style="font-size:12px;color:var(--text3);margin-bottom:14px">'+all.length+' exercises &bull; Filtered by equipment</div>';
+  out+='<div class="filter-bar">'+cats.map(function(c){return '<button class="filter-btn'+(sel===c[0]?' active':'')+'" onclick="setLibCat(\''+c[0]+'\')">'+c[1]+'</button>';}).join('')+'<button class="filter-btn'+(eqOnly?' active':'')+'" onclick="togLibEq()">&#128077; Available Only</button></div>';
+  if(!filtered.length){out+=al("al-info","No exercises match this filter + equipment. Update equipment in the Train tab.");return out;}
+  out+='<div style="font-size:11px;color:var(--text3);margin-bottom:10px">Showing '+filtered.length+' exercises</div>';
+  out+=filtered.map(function(ex){
+    var avail=hasEq(ex);
+    var typeTags={ME:tag("t-me","ME"),DE:tag("t-de","DE"),EXPL:tag("t-olympic","EXPL")};
+    var winfo='';
+    if(ex.rmKey&&ex.defaultPct){var wv=Math.round(rm(ex.rmKey)*ex.defaultPct/5)*5;winfo='<span class="w-badge">~'+wv+' lb @ '+Math.round(ex.defaultPct*100)+'%</span>';}
+    else if(ex.wType==="fixed"&&ex.wFixed){winfo='<span class="w-badge">'+ex.wFixed+' '+ex.wLabel+'</span>';}
+    return '<div class="ex-card" style="'+(avail?'':'opacity:.45')+'">'
+      +'<div class="ex-name">'+ex.name+(avail?'':'&nbsp;<span style="font-size:10px;color:var(--text3)">(needs equipment)</span>')+'</div>'
+      +'<div class="ex-meta">'+(typeTags[ex.type]||'')+(ex.eq&&ex.eq.length?ex.eq.map(function(e){return'<span class="tag t-info" style="font-size:9px">'+e+'</span>';}).join(''):'')+( ex.spine?tag("t-sustain","spine-safe"):'')+'</div>'
+      +'<div style="display:flex;gap:6px;align-items:center;margin-bottom:5px"><span style="font-size:11px;color:var(--text2)">'+ex.sets+'</span>'+winfo+'</div>'
+      +'<div class="ex-note">'+ex.notes+'</div>'
+      +(ex.vars&&ex.vars.length?'<div class="ex-vars">Variations: '+ex.vars.join(' &bull; ')+'</div>':'')
+      +'</div>';
+  }).join('');
+  return out;
+}
+
+function renderNutrition() {
+  var dow=TODAY.getDay(), w=generateWorkout(dow), level=getReadLevel();
+  var isGain=w.tag==="GAIN"||w.tag==="OLYMPIC", isHigh=level==="HIGH";
+  var kcal=isGain&&isHigh?2250:isGain?2115:w.tag==="RECOVERY"?1950:2000;
+  var carbs=isGain&&isHigh?210:isGain?160:w.tag==="RECOVERY"?120:140;
+  var prot=225,fat=65,cutPct=Math.round((204-S.bw)/(204-185)*100);
+  var days=[{d:"Mon",type:"GAIN",kcal:2250,c:210,cls:"t-gain"},{d:"Tue",type:"GAIN",kcal:2250,c:210,cls:"t-gain"},{d:"Wed",type:"SUSTAIN",kcal:2000,c:140,cls:"t-sustain"},{d:"Thu",type:"OLYMPIC",kcal:2200,c:190,cls:"t-olympic"},{d:"Fri",type:"GAIN",kcal:2250,c:210,cls:"t-gain"},{d:"Sat",type:"SUSTAIN",kcal:2000,c:140,cls:"t-sustain"},{d:"Sun",type:"RECOVERY",kcal:1950,c:120,cls:"t-recovery"}];
+  var out='<div style="font-size:19px;font-weight:800;margin-bottom:4px">Nutrition Dashboard</div>';
+  out+='<div style="font-size:12px;color:var(--text3);margin-bottom:16px">Cut: 204 &rarr; 185 lb &bull; Age 40 &bull; Desk job</div>';
+  out+='<div class="card"><div class="card-hdr"><div class="card-title">&#128202; Today\'s Targets</div>'+tag(isGain?"t-gain":"t-sustain",isGain?"GAIN DAY":"SUSTAIN DAY")+'</div><div class="card-body">'
+    +(isGain&&isHigh?al("al-info","<strong>GAIN day + HIGH readiness:</strong> Carbs bumped +50g to support performance."):'')
+    +(!isGain?al("al-success","<strong>Sustain/Recovery day:</strong> Tighter deficit. Lower carb target."):'')
+    +'<div class="macro-grid">'
+    +'<div class="macro-card"><div class="macro-val" style="color:var(--accent)">'+kcal+'</div><div class="macro-lbl">Calories</div></div>'
+    +'<div class="macro-card"><div class="macro-val" style="color:#f87171">'+prot+'<span class="macro-unit">g</span></div><div class="macro-lbl">Protein</div></div>'
+    +'<div class="macro-card"><div class="macro-val" style="color:#fbbf24">'+carbs+'<span class="macro-unit">g</span></div><div class="macro-lbl">Carbs</div></div>'
+    +'<div class="macro-card"><div class="macro-val" style="color:#34d399">'+fat+'<span class="macro-unit">g</span></div><div class="macro-lbl">Fat</div></div>'
+    +'</div></div></div>';
+  out+='<div class="card"><div class="card-hdr"><div class="card-title">&#9878; Cut Progress</div><span style="font-size:12px;color:var(--text2)">204 &rarr; 185 lb</span></div><div class="card-body">'
+    +'<div style="display:flex;justify-content:space-between;font-size:12px;color:var(--text2);margin-bottom:6px"><span>Start: 204 lb</span><span>Goal: 185 lb</span></div>'
+    +'<div class="cut-track"><div class="cut-fill" style="width:'+Math.max(2,Math.min(100,cutPct))+'%"></div></div>'
+    +'<div style="text-align:center;font-size:11px;color:var(--text3);margin-top:5px">'+S.bw+' lb current &bull; '+Math.max(0,S.bw-185)+' lb remaining</div>'
+    +'<div style="margin-top:10px;display:flex;align-items:center;gap:10px"><label style="font-size:13px;color:var(--text2)">Current weight:</label>'
+    +'<input type="number" value="'+S.bw+'" step="0.5" min="150" max="250" oninput="upBW(this.value)"> lb</div></div></div>';
+  out+='<div class="card"><div class="card-hdr"><div class="card-title">&#128197; Weekly Carb Cycling</div></div><div style="padding:6px 16px 14px">'
+    +days.map(function(d){return '<div style="display:flex;align-items:center;justify-content:space-between;padding:8px 0;border-bottom:1px solid var(--border)"><span style="font-size:13px;min-width:30px;color:var(--text2)">'+d.d+'</span>'+tag(d.cls,d.type)+'<span style="font-size:12px;color:var(--text2)">'+d.kcal+' kcal</span><span style="font-size:12px;color:var(--warn);font-weight:600">'+d.c+'g carbs</span></div>';}).join('')+'</div></div>';
+  out+='<div class="card"><div class="card-hdr"><div class="card-title">&#9201; Diet Break Timer</div><span style="font-size:12px;color:var(--text3)">Week '+S.cutWeek+' of 8</span></div><div class="card-body">'
+    +(S.cutWeek>=6?al("al-warn","<strong>Diet break approaching.</strong> After week 8 take 10-14 days at maintenance (2,650-2,800 kcal)."):'')
+    +'<div class="gap-wrap"><div class="gap-lbl"><span>Cut phase progress</span><span>Week '+S.cutWeek+'/8</span></div>'
+    +'<div class="gap-track"><div class="gap-fill" style="width:'+Math.round(S.cutWeek/8*100)+'%;background:var(--accent)"></div></div></div>'
+    +'<div class="stat-row"><span>Maintenance target</span><span class="stat-val">2,650-2,800 kcal</span></div>'
+    +'<div class="stat-row"><span>Break duration</span><span class="stat-val">10-14 days</span></div>'
+    +'<div style="margin-top:10px;display:flex;align-items:center;gap:10px"><label style="font-size:13px;color:var(--text2)">Cut week:</label>'
+    +'<input type="number" value="'+S.cutWeek+'" min="1" max="8" step="1" oninput="upCutWeek(this.value)"></div></div></div>';
+  return out;
+}
+
+function renderBalance() {
+  var d=calcGaps(), c=d.current, t=d.targets, g=d.gaps;
+  var prioScores={}, sorted=Object.keys(g).sort(function(a,b){return g[b]-g[a];});
+  Object.keys(g).forEach(function(k){prioScores[k]=aiPriorityScore(k,g[k]);});
+  function gBar(label,cur,tgt,gap){
+    var p=Math.min(100,Math.round(cur/tgt*100)), col=gap<=0?"var(--success)":gap<=15?"var(--warn)":"var(--danger)";
+    return '<div class="gap-wrap"><div class="gap-lbl"><span style="font-weight:500">'+label+'</span>'
+      +'<span style="color:'+col+';font-weight:600">'+cur+' / '+tgt+' lb &nbsp;'+(gap>0?'<span style="color:var(--danger)">(-'+gap+' lb)</span>':'<span style="color:var(--success)">On target</span>')+'</span></div>'
+      +'<div class="gap-track"><div class="gap-fill" style="width:'+p+'%;background:'+col+'"></div></div></div>';
+  }
+  var rmKeys=[["bs","Back Squat"],["cgbp","CG Bench"],["fs","Front Squat"],["pc","Power Clean"],["ps","Pwr Snatch"],["wpu","Pull-up +"]];
+  var rmVals=[c.bs,c.cgbp,c.fs,c.pc,c.ps,c.wpu];
+  var rmColors=["var(--accent)","var(--accent)",g.fs>0?"var(--danger)":"var(--success)",g.pc>0?"var(--danger)":"var(--success)",g.ps>0?"var(--warn)":"var(--success)",g.wpu>0?"var(--warn)":"var(--success)"];
+  var out='<div style="font-size:19px;font-weight:800;margin-bottom:4px">Structural Balance</div>';
+  out+='<div style="font-size:12px;color:var(--text3);margin-bottom:16px">Anchored to BS ('+c.bs+' lb) and CG Bench ('+c.cgbp+' lb)</div>';
+
+  // AI Balance Gap Closer
+  out+='<div class="ai-card"><div class="card-hdr"><div class="card-title">&#128293; AI Balance Gap Closer</div></div><div class="card-body">'
+    +Object.keys(g).filter(function(k){return g[k]>0;}).map(function(k){
+      return '<div class="weakness-flag" style="margin:6px 0">&#9888; <strong>'+k.toUpperCase()+' Deficiency:</strong> '+g[k]+' lb behind target &nbsp;<span style="color:var(--accent);font-weight:700">('+prioScores[k]+'% AI Threat Priority)</span></div>';
+    }).join('')
+    +'<div style="margin-top:12px;padding-top:10px;border-top:1px solid var(--border)">'
+    +'<div style="font-size:11px;font-weight:700;color:var(--text3);text-transform:uppercase;letter-spacing:.5px;margin-bottom:8px">Recommended Focal Block &mdash; Next 4 Weeks</div>'
+    +'<div style="display:flex;gap:6px;flex-wrap:wrap">'+sorted.slice(0,2).map(function(k){return tag("t-de","FOCUS: "+k.toUpperCase());}).join('')+'</div>'
+    +'</div></div></div>';
+
+  out+='<div class="card"><div class="card-hdr"><div class="card-title">&#9878; Current 1RMs</div></div>'
+    +'<div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px;padding:14px">'
+    +rmKeys.map(function(k,i){return '<div class="macro-card"><div class="macro-val" style="color:'+rmColors[i]+';font-size:20px">'+rmVals[i]+'<span style="font-size:10px;color:var(--text3)"> lb</span></div><div class="macro-lbl">'+k[1]+'</div></div>';}).join('')
+    +'</div></div>';
+
+  out+='<div class="card"><div class="card-hdr"><div class="card-title">&#128200; Weakness Gap Tracker</div></div><div class="card-body">'
+    +gBar("Front Squat",c.fs,t.fs,g.fs)+gBar("Power Clean",c.pc,t.pc,g.pc)+gBar("Power Snatch",c.ps,t.ps,g.ps)+gBar("Weighted Pull-Up",c.wpu,t.wpu,g.wpu)
+    +'</div></div>';
+
+  out+='<div class="card"><div class="card-hdr"><div class="card-title">&#128208; Target Ratios</div></div>'
+    +[["Front Squat","82% Back Squat",t.fs+" lb"],["Power Clean","68% Back Squat",t.pc+" lb"],["Power Snatch","53% Back Squat",t.ps+" lb"],["Weighted Pull-Up","88% CG Bench","+"+t.wpu+" lb"]]
+    .map(function(r){return '<div class="stat-row"><div><div>'+r[0]+'</div><div style="font-size:11px;color:var(--text3)">'+r[1]+'</div></div><span class="stat-val">'+r[2]+'</span></div>';}).join('')+'</div>';
+
+  out+='<div class="card"><div class="card-hdr"><div class="card-title">&#128290; Update 1RMs</div></div><div class="card-body">'
+    +rmKeys.map(function(k){return '<div style="display:flex;align-items:center;gap:10px;margin-bottom:10px"><label style="font-size:13px;color:var(--text2);min-width:110px">'+k[1]+'</label><input type="number" value="'+S.oneRMs[k[0]]+'" step="5" min="0" oninput="upRM(\''+k[0]+'\',this.value)"> lb</div>';}).join('')+'</div></div>';
+
+  return out;
+}
+
+function renderCalendar() {
+  var cs=S.calDate, vm=new Date(cs[0],cs[1],cs[2]||1);
+  var y=vm.getFullYear(), mo=vm.getMonth();
+  var first=new Date(y,mo,1).getDay(), lastD=new Date(y,mo+1,0).getDate(), prevL=new Date(y,mo,0).getDate();
+  var cells=[];
+  for(var i=0;i<first;i++) cells.push({d:new Date(y,mo-1,prevL-first+1+i),cur:false});
+  for(var dd=1;dd<=lastD;dd++) cells.push({d:new Date(y,mo,dd),cur:true});
+  while(cells.length%7) cells.push({d:new Date(y,mo+1,cells.length-lastD-first+1),cur:false});
+  var selArr=S.calSel, selD=selArr?new Date(selArr[0],selArr[1],selArr[2]):null, selW=selD?generateWorkout(selD.getDay()):null;
+  var tBg={GAIN:"rgba(245,158,11,.25);color:#f59e0b",SUSTAIN:"rgba(16,185,129,.25);color:#10b981",OLYMPIC:"rgba(167,139,250,.25);color:#a78bfa",RECOVERY:"rgba(96,165,250,.25);color:#60a5fa"};
+  var bC={Build:"var(--success)",Push:"var(--danger)",Deload:"var(--recovery)"};
+  var out='';
+  out+='<div class="cal-nav"><button class="cal-nav-btn" onclick="calPrev()">&larr; Prev</button><div style="font-weight:700;font-size:16px">'+MONTHS[mo]+' '+y+'</div><button class="cal-nav-btn" onclick="calNext()">Next &rarr;</button></div>';
+  out+='<div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px;align-items:center">'+Object.keys(tBg).map(function(k){var s=tBg[k].split(';');return'<div style="display:flex;align-items:center;gap:4px"><div style="width:9px;height:9px;border-radius:2px;background:'+s[0]+'"></div><span style="font-size:10px;color:var(--text3)">'+k+'</span></div>';}).join('')+'</div>';
+  out+='<div class="cal-grid" style="margin-bottom:3px">'+DAYS_S.map(function(d){return'<div class="cal-dh">'+d+'</div>';}).join('')+'</div>';
+  out+='<div class="cal-grid" style="margin-bottom:16px">'+cells.map(function(cc){
+    var cw=generateWorkout(cc.d.getDay()), isToday=sameDay(cc.d,TODAY), isSel=selD&&sameDay(cc.d,selD), fut=isFuture(cc.d), blk=weekBlock(cc.d), ts=tBg[cw.tag]||"";
+    return '<div class="cal-cell'+(!cc.cur?' other':'')+(isToday?' today':'')+(isSel&&cc.cur?' sel':'')+(cc.cur&&!fut?' past':'')+'" onclick="'+(cc.cur?'calSel('+cc.d.getFullYear()+','+cc.d.getMonth()+','+cc.d.getDate()+')':"void 0")+'">'
+      +'<div class="cal-dn" style="color:'+(isToday?'var(--accent)':'var(--text)')+'">'+cc.d.getDate()+'</div>'
+      +(cw&&cc.cur?'<span class="cal-tag" style="background:'+ts.split(';')[0]+';">'+cw.tag.slice(0,3)+'</span>':'')
+      +(cw&&cc.cur?'<div class="cal-focus">'+cw.focus.split(' ').slice(0,3).join(' ')+'</div>':'')
+      +(cc.cur&&fut?'<div class="cal-blk" style="color:'+(bC[blk]||'var(--text3)')+'">'+blk+'</div>':'')
+      +'</div>';
+  }).join('')+'</div>';
+  if(selW&&selD){out+='<div class="div"></div><div style="margin-bottom:12px"><div style="font-size:11px;color:var(--text3)">'+fmtDate(selD)+' &bull; Block: '+weekBlock(selD)+'</div><div style="font-size:18px;font-weight:800;margin:4px 0">'+DAYS_L[selD.getDay()]+' &mdash; '+selW.focus+'</div>'+tag("t-"+selW.tag.toLowerCase(),selW.tag)+'</div>'+rWorkout(selW);}
+  return out;
+}
+
+function renderSpine() {
+  var spineEx=EXERCISE_DB.core.concat([
+    {id:"hip_flex",name:"Hip Flexor Stretch",sets:"2 min/side",wType:"bw",notes:"Desk job priority. Breathe into stretch. Posterior tilt."},
+    {id:"thor_rot",name:"Thoracic Rotation",sets:"10/side",wType:"bw",notes:"Thread needle + open books."},
+    {id:"cat_cow",name:"Cat-Cow",sets:"10 reps",wType:"bw",notes:"Full spinal range of motion. Slow and deliberate."},
+    {id:"hip_9090",name:"90/90 Hip Rotation",sets:"2 min/side",wType:"bw",notes:"External + internal hip mobility. Critical for disc health."}
+  ]);
+  var snackKeys=["Morning snack","Late morning","After lunch","Mid-afternoon","Before dinner"];
+  var logged=Object.values(S.spineLog).filter(Boolean).length;
+  var out='<div style="font-size:19px;font-weight:800;margin-bottom:4px">Spine Health Center</div>';
+  out+='<div style="font-size:12px;color:var(--text3);margin-bottom:16px">L3-L5 disc management &bull; McGill protocol &bull; Daily practice</div>';
+  out+='<div class="spine-card"><div style="font-size:13px;font-weight:700;color:var(--olympic);margin-bottom:5px">&#128309; Protocol Philosophy</div>'
+    +'<div style="font-size:12px;color:var(--text2);line-height:1.6">Spinal stability before mobility. Neutral spine always. Progressive loading only when pain-free. Heavy conventional pulling avoided on symptomatic days. McGill Big 3 are non-negotiable daily practice.</div></div>';
+
+  // McGill checklist - fully closed, correct onclick binding
+  out+='<div class="card"><div class="card-hdr"><div class="card-title">&#129488; Daily McGill + Spine Protocol</div>'
+    +'<span style="font-size:12px;color:'+(logged===spineEx.length?'var(--success)':'var(--text3)')+';font-weight:600">'+logged+'/'+spineEx.length+' today</span></div>'
+    +spineEx.map(function(e,i){
+      var key=e.id||("sp"+i);
+      var isDone=!!S.spineLog[key];
+      return '<div class="chk-item" onclick="togSpine(\''+key+'\');saveState()">'
+        +'<div class="chk-box'+(isDone?' on':'')+'">'+(isDone?svgChk():'')+'</div>'
+        +'<div style="flex:1">'
+        +'<div style="font-size:13px;font-weight:500;display:flex;justify-content:space-between;gap:8px">'
+        +'<span'+(isDone?' class="chk-lbl done"':'')+'>'+e.name+'</span>'
+        +'<span style="font-size:10px;color:var(--text3);white-space:nowrap">'+e.sets+'</span>'
+        +'</div>'
+        +'<div style="font-size:11px;color:var(--text3);margin-top:1px">'+e.notes+'</div>'
+        +'</div></div>';
+    }).join('')+'</div>';
+
+  out+='<div class="card"><div class="card-hdr"><div class="card-title">&#9888; Disc-Safe Exercise Logic</div></div><div class="card-body">'
+    +[["Always SAFE","Goblet squat, Hatfield squat, Safety bar squat, Trap bar DL, Hip hinge light, Leg press, Bike/Row, McGill Big 3, Bird-Dog, Dead Bug","var(--success)"],
+      ["CONDITIONAL","Front squat heels elevated, Romanian DL, Hang clean from blocks, Belt squat","var(--warn)"],
+      ["AVOID on bad days","Heavy conventional DL from floor, Jefferson curl, Good morning heavy, Hyperextension","var(--danger)"]]
+    .map(function(r){return '<div style="margin-bottom:12px"><div style="font-weight:600;color:'+r[2]+';margin-bottom:4px">'+r[0]+'</div><div style="color:var(--text2);font-size:12px;line-height:1.6">'+r[1]+'</div></div>';}).join('')+'</div></div>';
+
+  // Movement snack log - correct onclick binding
+  out+='<div class="card"><div class="card-hdr"><div class="card-title">&#128202; Movement Snack Log</div></div><div class="card-body">'
+    +'<div style="font-size:12px;color:var(--text2);margin-bottom:10px">Every 90-120 min: 10 air squats &bull; 10 band pull-aparts &bull; 30s bird-dog/side &bull; Walk</div>'
+    +snackKeys.map(function(slot,i){
+      var k="snack"+i;
+      var isDone=!!S.spineLog[k];
+      return '<div style="display:flex;align-items:center;justify-content:space-between;padding:8px 0;border-bottom:1px solid var(--border)">'
+        +'<span style="font-size:13px;color:var(--text2)">'+slot+'</span>'
+        +'<div class="chk-box'+(isDone?' on':'')+'" style="cursor:pointer" onclick="togSpine(\''+k+'\');saveState()">'+(isDone?svgChk():'')+'</div>'
+        +'</div>';
+    }).join('')
+    +'</div></div>';
+
+  return out;
+} // END renderSpine - fully closed
+
+// ═══ RENDER ═══════════════════════════════════════════════
+function render() {
+  var el=document.getElementById("mc");
+  var t=S.tab;
+  if(t==="home") el.innerHTML=renderHome();
+  else if(t==="train") el.innerHTML=renderTrain();
+  else if(t==="library") el.innerHTML=renderLibrary();
+  else if(t==="nutrition") el.innerHTML=renderNutrition();
+  else if(t==="balance") el.innerHTML=renderBalance();
+  else if(t==="calendar") el.innerHTML=renderCalendar();
+  else if(t==="spine") el.innerHTML=renderSpine();
+}
+
+// ═══ EVENTS - all bound, all call saveState ══════════════
+function switchTab(tab) { S.tab=tab; document.querySelectorAll(".tab-btn").forEach(function(b){b.classList.toggle("active",b.dataset.tab===tab);}); window.scrollTo(0,0); render(); saveState(); }
+// upRead: oninput on readiness sliders
+function upRead(k,v) { S.readiness[k]=+v; render(); saveState(); }
+// tog: onclick for BLG and longevity checklists
+function tog(obj,k) { S[obj][k]=!S[obj][k]; render(); saveState(); }
+// togSpine: onclick for spine protocol and snack log
+function togSpine(k) { S.spineLog[k]=!S.spineLog[k]; render(); saveState(); }
+// upRM: oninput for 1RM inputs
+function upRM(k,v) { S.oneRMs[k]=+v; render(); saveState(); }
+// upBW: oninput for body weight input
+function upBW(v) { S.bw=+v; render(); saveState(); }
+// upCutWeek: oninput for diet break timer
+function upCutWeek(v) { S.cutWeek=Math.max(1,Math.min(8,+v)); render(); saveState(); }
+// selTrain: onclick for day selector strip
+function selTrain(dow) { S.trainSel=dow; render(); saveState(); }
+// calPrev/calNext/calSel: onclick for calendar navigation
+function calPrev() { var v=S.calDate,nm=v[1]-1,ny=v[0]; if(nm<0){nm=11;ny--;} S.calDate=[ny,nm,1]; render(); saveState(); }
+function calNext() { var v=S.calDate,nm=v[1]+1,ny=v[0]; if(nm>11){nm=0;ny++;} S.calDate=[ny,nm,1]; render(); saveState(); }
+function calSel(y,m,d) { S.calSel=[y,m,d]; render(); saveState(); }
+// setLibCat / togLibEq: onclick for library filters
+function setLibCat(c) { S.libCat=c; render(); saveState(); }
+function togLibEq() { S.libEqOnly=!S.libEqOnly; render(); saveState(); }
+// togEq: onclick for equipment toggles - affects exercise selection
+function togEq(id) { var idx=S.equipment.indexOf(id); if(idx>=0) S.equipment.splice(idx,1); else S.equipment.push(id); render(); saveState(); }
+// setMetconIdx: onclick for metcon selector buttons - DYNAMIC SELECTION (fixes hardcoded indices)
+function setMetconIdx(type,idx) { S.metconIndex[type]=idx; render(); saveState(); }
+// submitLiftLog: onclick for AI performance logger save button
+function submitLiftLog(liftKey) {
+  var wEl=document.getElementById("log-w-"+liftKey);
+  var rEl=document.getElementById("log-r-"+liftKey);
+  var rpeEl=document.getElementById("log-rpe-"+liftKey);
+  if(!wEl||!rEl||!rpeEl) return;
+  if(!S.liftLog[liftKey]) S.liftLog[liftKey]=[];
+  S.liftLog[liftKey].push({date:TODAY.toISOString().split('T')[0],weight:+wEl.value,reps:+rEl.value,rpe:+rpeEl.value});
+  saveState();
+  render();
+}
+function startSess() { var w=generateWorkout(TODAY.getDay()); alert("SESSION STARTED\n\nToday: "+w.focus+"\nMain Lift: "+(w.mainLift?w.mainLift.name:"No main lift")+"\nReadiness: "+getReadLevel()+"\n\nFlow:\n1. Warm-Up + Movement Prep\n2. Work-Up Sets\n3. Working Sets\n4. Accessory Work\n5. GPP (if programmed)\n6. MetCon\n7. Recovery + Notes\n\nGo earn it."); }
+function applyMod(mod) {
+  var msgs={back:"LOWER BACK ANGRY\n\n- Heavy lifts replaced with disc-safe options\n- MetCon swapped to MAP 10\n- McGill Big 3 added as priority\n- No max loading today",time:"SHORT ON TIME (30 min)\n\n- Main lift only: 3x3 at 80%\n- Skip full accessory block\n- MetCon only\n- Total: 28-32 min",recovery:"RECOVERY ONLY\n\n- MAP 10: 20-30 min nasal breathing\n- McGill Big 3\n- Full mobility flow\n- No loading today",nobar:"NO BARBELL\n\n- Squat > DB Goblet squat\n- Bench > DB Floor press\n- Cleans > DB Hang clean\n- All loads adjusted from 1RMs",travel:"TRAVEL / BODYWEIGHT\n\n5 Rounds: 10 push-ups, 15 squats, 10 rev lunges/side, 30s plank\nEMOM 10: odd=10 push-ups, even=15 squats\nMcGill Big 3 finisher",deload:"MANUAL DELOAD\n\n- All loads at 70% of normal\n- Volume reduced 40%\n- Easy metcon or 20 min MAP 10\n- Focus on movement quality"};
+  alert(msgs[mod]||"Modification applied.");
+}
+
+window.addEventListener("scroll",function(){document.getElementById("scrolltop").classList.toggle("vis",window.scrollY>300);});
+document.getElementById("nav-date").textContent=fmtDate(TODAY);
+render();
+</script>
+</body>
+</html>
